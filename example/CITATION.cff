@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use kettle.inator, please cite it."
+title: "kettle.inator"
+type: software
+authors:
+  - family-names: Example
+    given-names: Ada
+version: 1.0.0
+date-released: "2026-12-31"
+repository-code: "https://example.org/kettle"
+license: MIT
