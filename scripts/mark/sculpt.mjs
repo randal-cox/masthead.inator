@@ -1,6 +1,6 @@
 // The logo's mastodon, as a solid shape with a light on it. No packages. To draw it again:
 //   node scripts/mark/sculpt.mjs 420 /tmp/head.json && node scripts/mark/trace.mjs /tmp/head.json /tmp/mark.svg .09
-// then put its paths in site/mark.svg (viewBox 20 12 600 600) and site/icon.svg.
+// then put its paths in site/mark.svg (viewBox 6 8 628 628) and site/icon.svg.
 import fs from 'node:fs';
 const N=+process.argv[2]||420;
 const {hypot,abs,min,max,sin,cos,sqrt,exp}=Math;
