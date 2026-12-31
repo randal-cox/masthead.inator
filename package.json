@@ -8,6 +8,6 @@
   "author": "Randal Cox",
   "repository": { "type": "git", "url": "git+https://github.com/randal-cox/masthead.inator.git" },
   "files": ["kit", "README.md", "LICENSE"],
-  "scripts": { "test": "node --test test/*.test.js" },
+  "scripts": { "build": "node scripts/build.mjs", "start": "node scripts/serve.mjs", "test": "node --test test/*.test.js" },
   "engines": { "node": ">=22" }
 }

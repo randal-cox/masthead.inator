@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- Written by kit/build.mjs from site/. Change it there. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'">
+  <title>Masthead.inator: one look, every site</title>
+  <meta name="description" content="One masthead and footer for a family of websites, and the pages every project should have.">
+  <link rel="icon" href="site/icon.svg">
+  <link rel="stylesheet" href="kit/kit.css">
+  <script src="kit/kit.js" defer></script>
+</head>
+<body class="page">
+  <header class="mast">
+    <a class="skip" href="#main">Skip to content</a>
+    <a class="brand" href="./">
+      <img src="site/mark.svg" alt="" width="50" height="50">
+      <span><strong>Masthead.inator</strong><small>One look, every site</small></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="gallery/">Gallery</a>
+      <a href="try/">Try it</a>
+      <a href="kit/">Guide</a>
+      <a class="cite-link" href="site/cite.html"><img src="kit/cite-mark.svg" alt="" width="36" height="36"><span>How to cite</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Every site its own. All of them family.</h1>
+          <p class="lede">Masthead.inator puts the same masthead and footer on each of your projects’ websites, and writes
+            the pages every project should have and few get around to.</p>
+          <p class="go"><a class="button" href="try/">Try it</a> <a class="button quiet" href="gallery/">See the gallery</a></p>
+          <p class="small">Free and open source, under the MIT license.</p>
+        </div>
+        <div class="stack">
+          <img src="site/shots/mast-draft.png" width="900" height="78" alt="Draft.inator’s masthead: a pen between braces, its name, and its menus">
+          <img src="site/shots/mast-masthead.png" width="900" height="78" alt="Masthead.inator’s masthead: a mastodon, its name, and its menus">
+          <img src="site/shots/mast-kettle.png" width="900" height="78" alt="The masthead of a made-up project, Kettle.inator">
+        </div>
+      </div>
+    </section>
+    <section class="wrap tldr" aria-labelledby="why">
+      <h2 id="why">Why use it</h2>
+      <ul>
+        <li><strong>People know where they are.</strong> The logo, the menus, and How to cite are in the same place on every
+          site you make.</li>
+        <li><strong>Credit is easy to give.</strong> How to cite is written from the project’s citation file, in APA, Chicago,
+          MLA, and BibTeX, ready to copy.</li>
+        <li><strong>Credit is easy to pay.</strong> Built with names each project you rely on, with its logo and its
+          license, and gathers every notice into one file.</li>
+        <li><strong>Mistakes are caught before readers find them.</strong> A test finds dead links, pictures with no
+          description, and pages that are out of date.</li>
+        <li><strong>It works for everyone.</strong> Light and dark, phone and desk, keyboard and screen reader.</li>
+        <li><strong>You own all of it.</strong> It is one small folder in your project. Nothing to install, and nothing
+          loaded from anyone else.</li>
+      </ul>
+    </section>
+    <section class="feature" aria-labelledby="yours">
+      <div class="wrap">
+        <div>
+          <h2 id="yours">Your name, your colors, your mastodon</h2>
+          <p>You bring a name, a line under it, a logo, and your own words. Type them in, watch the masthead change, and
+            copy the settings into your project.</p>
+          <p><a href="try/">Try it with your own project</a></p>
+        </div>
+        <a class="shot" href="try/"><img src="site/shots/try.jpg" width="1280" height="800" alt="The Try it page: settings on the left, and the site they make on the right"></a>
+      </div>
+    </section>
+    <section class="wrap fit" aria-labelledby="fit">
+      <h2 id="fit">Is it for you?</h2>
+      <div class="three">
+        <div><h3>Yes, if</h3><p>You have several projects, each with a website of plain pages, and want them to look
+          related.</p></div>
+        <div><h3>Not yet, if</h3><p>Your site is made by a framework, such as Next.js or Hugo. You could borrow the
+          stylesheet, but the builder writes its own pages.</p></div>
+        <div><h3>No, if</h3><p>You have one site and like how it looks. Keep it!</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <nav aria-label="About Masthead.inator"><a href="index.html">Masthead.inator</a> <a href="site/built-with.html">Built with</a> <a href="site/license.html">License</a> <a href="https://github.com/randal-cox/masthead.inator">GitHub</a> <a href="https://github.com/randal-cox/masthead.inator/issues">Report a problem</a></nav>
+  </footer>
+</body>
+</html>

@@ -9,6 +9,7 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 | The kit (`site/kit/`, copied as it is) | The project's own |
 |---|---|
 | `build.mjs` writes the pages, and `checkSite` says what is wrong with them | `site/site.config.mjs`: name, line, logo, menus, footer, pages |
+| `pages.mjs` draws the masthead, the footer, and the pages the kit writes itself; it runs in a browser too | Each picture, script, and style of its own |
 | `kit.css`, `kit.js`: the look, the menus, and the Copy buttons | `site/pages/`: each page's words, as HTML |
 | `cite-mark.svg`: the How to cite mark, the same on every site | `site/mark.svg` and `site/icon.svg`: the logo, and the tab's icon |
 | `doc-page.mjs`: a Markdown document as a page, for a local server | `CITATION.cff`: who, which version, when; How to cite is written from it |
@@ -18,6 +19,8 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 1. Copy `site/kit/` into the project as `site/kit/`.
 2. Draw `site/mark.svg` (for a navy background, 64 by 64) and `site/icon.svg`.
 3. Write `site/site.config.mjs`. masthead.inator's `example/` is a small one, and draft.inator's is a full one.
+   Its `styles` names the project's own stylesheet, if any: `:root { --navy: #3b1f4a; }` there changes the masthead.
+   [Try it](../try/) writes both files for you.
 4. Write the pages' words in `site/pages/`. An address that starts with `@` starts at the site's root.
 5. Run `node site/kit/build.mjs`, and commit what it writes.
 6. In a test, assert that `checkSite(root)` finds nothing: pages out of date, dead links, pictures with no words, or
@@ -25,6 +28,9 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 
 `docs: true` in the config also writes `_layouts/default.html`, which GitHub Pages puts round every Markdown document
 when Pages is set to build from a branch. A project whose Pages come from a workflow leaves it out.
+
+`uses` in the config writes Built with: each project you use, who made it, its license, and its logo. `usedBy` in it
+lists the projects that use yours.
 
 ## Classes for the words
 

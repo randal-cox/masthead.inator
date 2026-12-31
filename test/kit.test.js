@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build, checkSite, readCitation, citations } from '../kit/build.mjs';
+import { STARTS, readNav, contrast, files } from '../try/settings.mjs';
 
 const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 function project(t) {
@@ -14,6 +15,8 @@ function project(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.cpSync(path.join(here, 'example'), dir, { recursive: true });
   fs.cpSync(path.join(here, 'kit'), path.join(dir, 'site/kit'), { recursive: true });
+  const config = path.join(dir, 'site/site.config.mjs');
+  fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(/^  kit: .*\n/m, ''));   // a copy in site/kit/ needs none
   execFileSync(process.execPath, [path.join(dir, 'site/kit/build.mjs')]);
   return dir;
 }
@@ -21,8 +24,25 @@ function project(t) {
 test('the example builds, nothing on it is wrong, and every page has one masthead and footer', async t => {
   const dir = project(t), pages = Object.entries(await build(dir)).filter(([f]) => f.endsWith('.html'));
   assert.deepEqual(await checkSite(dir), []);
-  assert.deepEqual(pages.map(([f]) => f).sort(), ['_layouts/default.html', 'index.html', 'site/built-with.html', 'site/cite.html', 'site/license.html', 'try/index.html']);
+  assert.deepEqual(pages.map(([f]) => f).sort(), ['guide/index.html', 'index.html', 'site/built-with.html', 'site/cite.html', 'site/license.html', 'try/index.html']);
   for (const [f, html] of pages) for (const c of ['mast', 'foot']) assert.equal(html.split(`class="${c}"`).length, 2, `${f}: ${c}`);
+});
+
+test('this site and the example beside it have nothing wrong with them', async () => {
+  assert.deepEqual(await checkSite(here), []);
+  assert.deepEqual(await checkSite(path.join(here, 'example')), []);
+});
+
+test('Try it: menus as lines, a warning color, and files a project can use', async t => {
+  assert.deepEqual(readNav('A = a/\n\nDocs\n  G = g.html = how\nB'), [{ href: 'a/', label: 'A' }, { label: 'Docs', items: [{ href: 'g.html', label: 'G', note: 'how' }] }, { href: '#', label: 'B' }]);
+  assert.ok(contrast('#000000', '#ffffff') === 21 && contrast('#ffe066', '#cfdef4') < 4.5);
+  assert.equal(files(STARTS.masthead).css, '');
+  const f = files({ ...STARTS.kettle, name: 'O"Kettle\\', nav: '' }), dir = project(t);
+  fs.writeFileSync(path.join(dir, 'site/site.config.mjs'), f.config);
+  fs.writeFileSync(path.join(dir, 'site/site.css'), f.css);
+  execFileSync(process.execPath, [path.join(dir, 'site/kit/build.mjs')]);
+  assert.deepEqual(await checkSite(dir), []);
+  assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /O&quot;Kettle\\<\/strong>[^]*|site\/site\.css/);
 });
 
 test('a page out of date, a dead link, a picture with no words, and anything inline are said', async t => {
