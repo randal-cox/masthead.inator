@@ -16,7 +16,7 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 
 ## Take it to another project
 
-1. Copy `site/kit/` into the project as `site/kit/`.
+1. Copy masthead.inator's `kit/` into the project as `site/kit/`.
 2. Draw `site/mark.svg` (for a navy background, 64 by 64) and `site/icon.svg`.
 3. Write `site/site.config.mjs`. masthead.inator's `example/` is a small one, and draft.inator's is a full one.
    Its `styles` names the project's own stylesheet, if any: `:root { --navy: #3b1f4a; }` there changes the masthead.

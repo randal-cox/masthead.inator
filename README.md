@@ -1,15 +1,41 @@
+<img src="site/icon.svg" width="112" height="112" alt="The logo: a golden mastodon with cyan tusks">
+
 # masthead.inator
 
 **Every site its own. All of them family.** Masthead.inator puts the same masthead and footer on each of your projects'
-websites, and writes the pages every project should have: How to cite, License, and Built with, which credits each
-project you rely on.
+websites, and writes the pages every project should have and few get around to: How to cite, License, and Built with.
 
-**[See the website](https://randal-cox.github.io/masthead.inator/)**, which is built with itself ·
-[Gallery](https://randal-cox.github.io/masthead.inator/gallery/) ·
-[Try it](https://randal-cox.github.io/masthead.inator/try/) · [Guide](kit/README.md)
+**[See the website](https://randal-cox.github.io/masthead.inator/)**, which is built with itself · [Gallery](https://randal-cox.github.io/masthead.inator/gallery/) · [Try it](https://randal-cox.github.io/masthead.inator/try/) ·
+[Guide](https://randal-cox.github.io/masthead.inator/kit/) · [How to cite](https://randal-cox.github.io/masthead.inator/site/cite.html)
 
-It is plain files, with no packages and nothing inline, so a site keeps a strict Content Security Policy. It began as
-[draft.inator](https://github.com/randal-cox/draft.inator)'s website, and its look follows docs.inator's.
+[![The front page of masthead.inator's website, with three mastheads: Draft.inator, Masthead.inator, and Kettle.inator](site/shots/masthead.jpg)](https://randal-cox.github.io/masthead.inator/)
+
+## Why use it
+
+- **People know where they are.** The logo, the menus, and How to cite are in the same place on every site you make.
+- **Credit is easy to give.** How to cite is written from the project's citation file, in APA, Chicago, MLA, and BibTeX,
+  ready to copy.
+- **Credit is easy to pay.** Built with names each project you rely on, with its logo and its license, and gathers every
+  notice into one file.
+- **Mistakes are caught before readers find them.** A test finds dead links, pictures with no description, and pages that
+  are out of date.
+- **It works for everyone.** Light and dark, phone and desk, keyboard and screen reader.
+- **You own all of it.** It is one small folder in your project. Nothing to install, and nothing loaded from anyone else.
+
+**It may not be for you** if your site is made by a framework, such as Next.js or Hugo: the builder writes its own pages.
+
+## Your name, your colors, your mastodon
+
+Type in a name, a line under it, colors, and menus, watch the masthead change, and copy the settings into your project.
+
+[![The Try it page: settings on the left, and the site they make on the right](site/shots/try.jpg)](https://randal-cox.github.io/masthead.inator/try/)
+
+## Who uses it
+
+| [Draft.inator](https://randal-cox.github.io/draft.inator/) | [Kettle.inator](https://randal-cox.github.io/masthead.inator/example/index.html) |
+|---|---|
+| [![Draft.inator's front page](site/shots/draft.jpg)](https://randal-cox.github.io/draft.inator/) | [![Kettle.inator's front page, in brown](site/shots/kettle.jpg)](https://randal-cox.github.io/masthead.inator/example/index.html) |
+| An editor for articles with citations, figures, and footnotes. The kit began as its website. | A made-up project, and the smallest site that uses everything, to copy from. |
 
 ## Use it
 
