@@ -9,7 +9,7 @@ export default {
   license: { page: 'site/license.html', text: 'LICENSE', say: 'Use it for anything, in a commercial product too. Keep this notice with your copy.' },
   uses: { page: 'site/built-with.html', say: 'Nothing but itself: no packages, and no fonts or scripts from anywhere else. Node.js runs the builder on your own computer, and nothing of it is in your site.',
     usedBy: [
-      { name: 'Draft.inator', href: 'https://randal-cox.github.io/draft.inator/', logo: 'site/logos/draft.svg', what: 'An editor for articles with citations, figures, and footnotes. The kit began as its website.' },
+      { name: 'Draft.inator', href: 'https://randal-cox.github.io/draft.inator/', logo: 'site/logos/draft.svg', what: 'An editor for articles with citations, figures, and footnotes.' },
       { name: 'Masthead.inator', href: 'https://randal-cox.github.io/masthead.inator/', logo: 'site/mark.svg', what: 'This site. You are looking at it.' }
     ] },
   docs: true,

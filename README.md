@@ -37,7 +37,7 @@ Type in a name, a line under it, colors, and menus, watch the masthead change, a
 | [Draft.inator](https://randal-cox.github.io/draft.inator/) | [Kettle.inator](https://randal-cox.github.io/masthead.inator/example/index.html) |
 |---|---|
 | [![Draft.inator's front page](site/shots/draft.jpg)](https://randal-cox.github.io/draft.inator/) | [![Kettle.inator's front page, in brown](site/shots/kettle.jpg)](https://randal-cox.github.io/masthead.inator/example/index.html) |
-| An editor for articles with citations, figures, and footnotes. The kit began as its website. | A made-up project, and the smallest site that uses everything, to copy from. |
+| An editor for articles with citations, figures, and footnotes. | A made-up project, and the smallest site that uses everything, to copy from. |
 
 ## Use it
 
