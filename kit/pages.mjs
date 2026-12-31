@@ -74,13 +74,33 @@ ${u.logo ? `        <img class="logo" src="@${esc(u.logo)}" alt="" width="88" he
       </section>`).join('\n')}\n` : ''}    </div>`;
 
 const link = (l, extra = '') => `<a${extra} href="${OUT.test(l.href) ? l.href : '@' + l.href}">${l.html || esc(l.label)}</a>`;
-export function shell(site, page) {
+/** The masthead alone, for a page the project makes itself; so with footer(). rooted() writes their addresses. */
+export function masthead(site) {
   const menu = m => (m.items ? `      <details class="menu">
         <summary>${esc(m.label)}</summary>
         <ul>
 ${m.items.map(i => `          <li><a href="${OUT.test(i.href) ? i.href : '@' + i.href}"><strong>${esc(i.label)}</strong><small>${esc(i.note)}</small></a></li>`).join('\n')}
         </ul>
       </details>` : `      ${link(m)}`);
+  return `  <header class="mast">
+    <a class="skip" href="#main">Skip to content</a>
+    <a class="brand" href="@">
+      <img src="@${site.mark}" alt="" width="50" height="50">
+      <span><strong>${esc(site.name)}</strong><small>${esc(site.tagline)}</small></span>
+    </a>
+    <nav aria-label="Site">
+${site.nav.map(menu).join('\n')}
+      <a class="cite-link" href="@${site.cite.page}"><img src="@${kitOf(site)}cite-mark.svg" alt="" width="36" height="36"><span>How to cite</span></a>
+    </nav>
+  </header>`;
+}
+/** The footer alone. */
+export const footer = site => `  <footer class="foot">
+    <nav aria-label="About ${esc(site.name)}">${site.about.map(a => link(a)).join(' ')}</nav>
+${site.note ? `    <p>${site.note}</p>\n` : ''}  </footer>`;
+
+/** A whole page: the masthead, `page.body`, and the footer. */
+export function shell(site, page) {
   const csp = page.csp === false ? '' : `\n  <meta http-equiv="Content-Security-Policy" content="${page.csp || "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'"}">`;
   return `<!doctype html>
 <!-- Written by ${kitOf(site)}build.mjs from site/. Change it there. -->
@@ -91,27 +111,16 @@ ${m.items.map(i => `          <li><a href="${OUT.test(i.href) ? i.href : '@' + i
   <title>${page.title}</title>
   <meta name="description" content="${page.description}">
   <link rel="icon" href="@${site.icon}">
+  <link rel="stylesheet" href="@${kitOf(site)}masthead.css">
   <link rel="stylesheet" href="@${kitOf(site)}kit.css">
 ${[...(site.styles || []), ...(page.styles || [])].map(s => `  <link rel="stylesheet" href="@${s}">\n`).join('')}  <script src="@${kitOf(site)}kit.js" defer></script>
 </head>
 <body class="${page.kind || 'page'}">
-  <header class="mast">
-    <a class="skip" href="#main">Skip to content</a>
-    <a class="brand" href="@">
-      <img src="@${site.mark}" alt="" width="50" height="50">
-      <span><strong>${esc(site.name)}</strong><small>${esc(site.tagline)}</small></span>
-    </a>
-    <nav aria-label="Site">
-${site.nav.map(menu).join('\n')}
-      <a class="cite-link" href="@${site.cite.page}"><img src="@${kitOf(site)}cite-mark.svg" alt="" width="36" height="36"><span>How to cite</span></a>
-    </nav>
-  </header>
+${masthead(site)}
   <main id="main">
 ${page.body}
   </main>
-  <footer class="foot">
-    <nav aria-label="About ${esc(site.name)}">${site.about.map(a => link(a)).join(' ')}</nav>
-${site.note ? `    <p>${site.note}</p>\n` : ''}  </footer>
+${footer(site)}
 ${(page.scripts || []).map(s => `  <script ${/\.mjs$/.test(s) ? 'type="module" ' : ''}src="@${s}"></script>\n`).join('')}</body>
 </html>
 `;

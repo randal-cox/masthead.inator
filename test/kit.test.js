@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build, checkSite, readCitation, citations } from '../kit/build.mjs';
+import { masthead, footer, rooted } from '../kit/pages.mjs';
 import { STARTS, readNav, contrast, files } from '../try/settings.mjs';
 
 const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,4 +64,11 @@ test('How to cite comes from CITATION.cff, with ORCIDs where there are any', () 
 
 test('the kit names no project of its own', () => {
   for (const f of fs.readdirSync(path.join(here, 'kit')).filter(f => f !== 'README.md')) assert.doesNotMatch(fs.readFileSync(path.join(here, 'kit', f), 'utf8'), /draft\.inator|cite\.inator/i, f);
+});
+
+test('the masthead and footer alone are the ones on every page, with addresses for where the page is', async () => {
+  const site = (await import('../site/site.config.mjs')).default, page = (await build(here))['gallery/index.html'];
+  for (const part of [masthead(site), footer(site)]) assert.ok(page.includes(rooted(part, '../')));
+  assert.doesNotMatch(rooted(masthead(site), ''), /"@/);
+  assert.match(rooted(masthead(site), '../'), /src="\.\.\/site\/mark\.svg"/);
 });
