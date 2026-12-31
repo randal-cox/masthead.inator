@@ -1,6 +1,7 @@
 /* The site kit's look, shared by the inator projects' websites (README.md). The masthead follows docs.inator's: navy,
    the mark, and the name and a line under it beside the mark, together as tall as it is. No inline styles or scripts,
-   so the pages keep a strict Content Security Policy. A project's own colors go in the custom properties below. */
+   so the pages keep a strict Content Security Policy. A project's own colors go in a stylesheet of its own, which its config names in `styles`:
+   it sets the custom properties below again. */
 :root {
   color-scheme: light dark;
   --navy: #071f4a; --navy-2: #0d2c63; --cyan: #28cce6; --gold: #e5b762;
@@ -54,6 +55,8 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.18; margin: 0 0 .7rem
 /* Front page */
 .hero { background: linear-gradient(var(--navy), var(--navy-2)); color: #e8f0fb; border-top: 1px solid #ffffff20; padding-block: clamp(1.5rem, 4vw, 3.5rem); }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.stack { display: grid; gap: 1rem; }
+.stack img { display: block; width: 100%; border: 1px solid #ffffff38; border-radius: 8px; box-shadow: 0 12px 30px #00102e55; }
 .hero .small { color: #b9cde8; }
 .shot { display: block; }
 .shot img { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 18px 44px #00102e40; }
@@ -105,7 +108,7 @@ main .top > h2 { margin-top: 2.5rem; }
 .use.has-logo { padding-left: 7.25rem; position: relative; }
 /* A logo on white in a dark theme too: some are drawn in black. */
 .use .logo { position: absolute; left: 0; top: 1.25rem; width: 88px; height: 64px; padding: 6px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
-.use h2 { margin: 0 0 .3rem; font-size: 1.4rem; }
+.use h2, .use h3 { margin: 0 0 .3rem; font: 500 1.4rem/1.18 var(--serif); }
 .use p { margin: .3rem 0; }
 .use .small { color: var(--muted); }
 .use summary { padding: .4rem 0; cursor: pointer; color: var(--link); }

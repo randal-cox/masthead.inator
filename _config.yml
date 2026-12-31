@@ -1,0 +1,4 @@
+# GitHub Pages: serves the site as it is, and puts _layouts/default.html round kit/README.md, which is the guide.
+title: masthead.inator
+description: One masthead and footer for a family of websites, and the pages every project should have.
+exclude: [test, package.json, scripts]

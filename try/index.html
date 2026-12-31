@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Written by kit/build.mjs from site/. Change it there. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'">
+  <title>Try it · Masthead.inator</title>
+  <meta name="description" content="Change the settings, and see the masthead change.">
+  <link rel="icon" href="../site/icon.svg">
+  <link rel="stylesheet" href="../kit/kit.css">
+  <link rel="stylesheet" href="../try/try.css">
+  <script src="../kit/kit.js" defer></script>
+</head>
+<body class="page">
+  <header class="mast">
+    <a class="skip" href="#main">Skip to content</a>
+    <a class="brand" href="../">
+      <img src="../site/mark.svg" alt="" width="50" height="50">
+      <span><strong>Masthead.inator</strong><small>One look, every site</small></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../gallery/">Gallery</a>
+      <a href="../try/">Try it</a>
+      <a href="../kit/">Guide</a>
+      <a class="cite-link" href="../site/cite.html"><img src="../kit/cite-mark.svg" alt="" width="36" height="36"><span>How to cite</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="wrap top narrow">
+      <h1>Try it with your own project</h1>
+      <p class="lede">Change anything, and the site beside it changes too. Nothing you type leaves this page.</p>
+      <div class="bar">
+        <label for="start">Start from</label>
+        <select id="start"><option value="masthead">Masthead.inator</option><option value="draft">Draft.inator</option><option value="kettle">Kettle.inator</option></select>
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 5v14L2.5 12zM21.5 5v14L12 12z" fill="currentColor"/></svg>Put it back</button>
+        <label for="width">Show it on</label>
+        <select id="width"><option value="wide">A wide window</option><option value="phone">A phone</option></select>
+      </div>
+      <div class="bench">
+        <form id="settings">
+          <label>Name <input id="name" autocomplete="off"></label>
+          <label>The line under it <input id="tagline" autocomplete="off"></label>
+          <label>Your logo, if you have one (SVG or PNG) <input id="logo" type="file" accept=".svg,.png,image/svg+xml,image/png"></label>
+          <fieldset>
+            <legend>Colors</legend>
+            <label><input id="navy" type="color"> Masthead</label>
+            <label><input id="cyan" type="color"> Highlight</label>
+            <label><input id="gold" type="color"> Button</label>
+          </fieldset>
+          <p id="contrast" role="status"></p>
+          <label for="nav">Menus</label>
+          <textarea id="nav" rows="7" spellcheck="false" aria-describedby="nav-how"></textarea>
+          <p class="small" id="nav-how">One on each line: its name, <code>=</code>, and its address. Start a line with two
+            spaces to put it in the menu above.</p>
+        </form>
+        <div class="stage"><iframe id="site" title="The site your settings make"></iframe></div>
+      </div>
+      <p id="said" role="status"></p>
+      <h2>Take it with you</h2>
+      <p>Copy the <a href="https://github.com/randal-cox/masthead.inator/tree/main/kit">kit folder</a> into your project as
+        <code>site/kit/</code>, then add these. The <a href="../kit/">guide</a> has the other steps.</p>
+      <section class="form"><div class="bar"><h2 id="config-h">site/site.config.mjs</h2><button type="button" class="copy" data-copy="config" aria-label="Copy site.config.mjs">Copy</button></div><pre id="config" tabindex="0" aria-labelledby="config-h"></pre></section>
+      <section class="form"><div class="bar"><h2 id="css-h">site/site.css</h2><button type="button" class="copy" data-copy="css" aria-label="Copy site.css">Copy</button></div><pre id="css" tabindex="0" aria-labelledby="css-h"></pre></section>
+    </section>
+  </main>
+  <footer class="foot">
+    <nav aria-label="About Masthead.inator"><a href="../index.html">Masthead.inator</a> <a href="../site/built-with.html">Built with</a> <a href="../site/license.html">License</a> <a href="https://github.com/randal-cox/masthead.inator">GitHub</a> <a href="https://github.com/randal-cox/masthead.inator/issues">Report a problem</a></nav>
+  </footer>
+  <script type="module" src="../try/try.mjs"></script>
+</body>
+</html>
