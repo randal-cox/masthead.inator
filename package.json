@@ -1,6 +1,6 @@
 {
   "name": "masthead-inator",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "private": true,
   "description": "One masthead, footer, and look for the inator projects' websites, and a builder that checks them.",
   "type": "module",

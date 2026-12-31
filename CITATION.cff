@@ -6,7 +6,7 @@ authors:
   - family-names: Cox
     given-names: Randal
     orcid: "https://orcid.org/0009-0002-3427-7190"
-version: 0.1.0
+version: 0.0.0
 date-released: "2026-12-31"
 repository-code: "https://github.com/randal-cox/masthead.inator"
 url: "https://randal-cox.github.io/masthead.inator/"
