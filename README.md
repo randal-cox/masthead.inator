@@ -1,14 +1,16 @@
-<img src="site/icon.svg" width="112" height="112" alt="The logo: a golden mastodon with cyan tusks">
+<a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/banner.jpg" width="100%" alt="A great golden mastodon with cyan tusks. Every site its own. All of them family. One masthead for all your projects."></a>
 
-# masthead.inator
+<h1 align="center">masthead.inator</h1>
 
-**Every site its own. All of them family.** Masthead.inator puts the same masthead and footer on each of your projects'
-websites, and writes the pages every project should have and few get around to: How to cite, License, and Built with.
+<p align="center">
+  <a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/button-site.svg" height="56" alt="See the website"></a>
+  <a href="https://randal-cox.github.io/masthead.inator/try/"><img src="site/shots/button-try.svg" height="56" alt="Try it with your project"></a>
+</p>
 
-**[See the website](https://randal-cox.github.io/masthead.inator/)**, which is built with itself · [Gallery](https://randal-cox.github.io/masthead.inator/gallery/) · [Try it](https://randal-cox.github.io/masthead.inator/try/) ·
-[Guide](https://randal-cox.github.io/masthead.inator/kit/) · [How to cite](https://randal-cox.github.io/masthead.inator/site/cite.html)
+<p align="center"><a href="https://randal-cox.github.io/masthead.inator/gallery/">Gallery</a> · <a href="https://randal-cox.github.io/masthead.inator/kit/">Guide</a> · <a href="https://randal-cox.github.io/masthead.inator/site/cite.html">How to cite</a></p>
 
-[![The front page of masthead.inator's website, with three mastheads: Draft.inator, Masthead.inator, and Kettle.inator](site/shots/masthead.jpg)](https://randal-cox.github.io/masthead.inator/)
+Masthead.inator puts the same masthead and footer on each of your projects' websites, and writes the pages every project
+should have and few get around to: How to cite, License, and Built with.
 
 ## Why use it
 
