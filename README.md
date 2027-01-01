@@ -58,7 +58,8 @@ shows them at http://localhost:4340/.
 
 ### 0.1.0 · “Pedigree”
 
-Where a project comes from, and what that means for someone who uses it. Both parts work from one list of projects.
+Where a project comes from, and what that means for someone who uses it. The first two parts work from one list of
+projects. The third is the same welcome on GitHub as on the website.
 
 - [ ] **The family tree:** for each project, the projects it uses, the projects that use it, and notes about their licenses.
   Built with, and its Used by list, are the first parts.
@@ -71,5 +72,13 @@ Where a project comes from, and what that means for someone who uses it. Both pa
     what really ships is marked for a person to decide, and the page isn't finished until someone has.
   - The page still says that it is a summary, not legal advice, and that the full texts are what count.
   - First test: it should agree with the summary written by hand for draft.inator, or show why not.
+- [ ] **A README for GitHub that gets people to the docs:** every project's README opens with its masthead, then a few big,
+  friendly buttons (the docs first), then a short TL;DR about the project.
+  - A template to copy, and a section in the guide that says what goes in each part.
+  - A command that makes it: the masthead and buttons as pictures, from the settings the project already has, and the top
+    of the README written for you. Running it again changes only that part; everything below it is yours.
+  - GitHub takes styling out of a README, so the masthead and the buttons are pictures that are links, each with words for
+    people who can't see it, and right in both light and dark.
+  - First test: masthead.inator's own README.
 
 MIT license.
