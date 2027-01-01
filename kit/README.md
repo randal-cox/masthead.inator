@@ -35,8 +35,19 @@ lists the projects that use yours.
 
 ## What every site should have
 
-The builder can't check these for you, but every site that uses the kit should have all three. The first may not fit a
-project with no public introduction, such as an app only its own users open: say so in that project's README.
+The builder can't check these for you, but every site that uses the kit should have all of them. The front page may not
+fit a project with no public introduction, such as an app only its own users open: say so in that project's README.
+
+### A logo, a name, and a line under it
+
+They are the first thing anyone sees, on every page, and the masthead looks best with all three:
+
+- **A logo** (`mark`): one simple shape that is still clear at 50 pixels, on navy. Draw `icon` from the same shape, for the
+  browser's tab. The kit expects both files.
+- **A name** (`name`): written the same way everywhere, in the masthead, the README, and `CITATION.cff`.
+- **A line under it** (`tagline`): a few words that say what the project is for, or what it stands for, short enough for one
+  line on a phone. “Every claim. Every source.” is cite.inator's. Use the same line at the top of the README. It is the one
+  of the three you can do without: write `tagline: ''`.
 
 ### A front page that welcomes people
 
