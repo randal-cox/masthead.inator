@@ -25,7 +25,7 @@ function project(t) {
 test('the example builds, nothing on it is wrong, and every page has one masthead and footer', async t => {
   const dir = project(t), pages = Object.entries(await build(dir)).filter(([f]) => f.endsWith('.html'));
   assert.deepEqual(await checkSite(dir), []);
-  assert.deepEqual(pages.map(([f]) => f).sort(), ['guide/index.html', 'index.html', 'site/built-with.html', 'site/cite.html', 'site/license.html', 'try/index.html']);
+  assert.deepEqual(pages.map(([f]) => f).sort(), ['guide/index.html', 'index.html', 'milestones/index.html', 'site/built-with.html', 'site/cite.html', 'site/license.html', 'try/index.html']);
   for (const [f, html] of pages) for (const c of ['mast', 'foot']) assert.equal(html.split(`class="${c}"`).length, 2, `${f}: ${c}`);
 });
 

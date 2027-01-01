@@ -16,6 +16,7 @@ http.createServer((req, res) => {
   const file = path.join(root, rel.endsWith('/') ? rel + 'index.html' : rel);
   if (!file.startsWith(root) || rel.split('/').some(p => p.startsWith('.'))) return no();
   if (fs.existsSync(file) && fs.statSync(file).isFile()) return res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(fs.readFileSync(file));
-  const page = rel.endsWith('/') && docPage(root, path.join(root, rel, 'README.md'), { render: t => `<h1>${esc(/^# (.+)/m.exec(t)?.[1])}</h1><pre>${esc(t)}</pre>`, slug: s => s.toLowerCase().replace(/\W+/g, '-') });
+  const md = rel.endsWith('/') ? rel + 'README.md' : /\.html$/.test(rel) && rel.replace(/\.html$/, '.md');
+  const page = md && docPage(root, path.join(root, md), { render: t => `<h1>${esc(/^# (.+)/m.exec(t)?.[1])}</h1><pre>${esc(t)}</pre>`, slug: s => s.toLowerCase().replace(/\W+/g, '-') });
   return page ? res.writeHead(200, { 'content-type': TYPES['.html'] }).end(page) : no();
 }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/`));
