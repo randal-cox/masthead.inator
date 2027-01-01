@@ -13,6 +13,13 @@ export default {
       { name: 'Cite.inator', href: 'https://randal-cox.github.io/cite.inator/', logo: 'site/logos/cite.svg', what: 'Citations in an article, from a DOI to the finished reference. It makes its own pages, and takes only the masthead and footer.' },
       { name: 'Masthead.inator', href: 'https://randal-cox.github.io/masthead.inator/', logo: 'site/mark.svg', what: 'This site. You are looking at it.' }
     ] },
+  readme: { url: 'https://randal-cox.github.io/masthead.inator/',
+    banner: { src: 'site/shots/banner.jpg', alt: 'Masthead.inator: a great golden mastodon with cyan tusks. Every site its own. All of them family. One masthead for all your projects.' },
+    buttons: [{ href: 'kit/', label: 'Read the guide' }, { href: 'try/', label: 'Try it' }, { href: '@', label: 'See the website' }],
+    links: [{ href: 'gallery/', label: 'Gallery' }, { href: 'site/cite.html', label: 'How to cite' }],
+    tldr: `Masthead.inator puts the same masthead and footer on each of your projects’ websites, and writes the pages every project
+should have and few get around to: How to cite, License, and Built with. Copy one small folder, write one settings file, and
+run one command.` },
   docs: true,
   pages: [
     { path: 'index.html', home: true, title: 'Masthead.inator: one look, every site', description: 'One masthead and footer for a family of websites, and the pages every project should have.', body: 'home.html' },

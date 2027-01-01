@@ -1,16 +1,21 @@
-<a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/banner.jpg" width="100%" alt="A great golden mastodon with cyan tusks. Every site its own. All of them family. One masthead for all your projects."></a>
-
-<h1 align="center">masthead.inator</h1>
+<!-- masthead:top · written by the site kit from `readme` in site/site.config.mjs. Change it there. -->
+<h1><a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/banner.jpg" width="100%" alt="Masthead.inator: a great golden mastodon with cyan tusks. Every site its own. All of them family. One masthead for all your projects."></a></h1>
 
 <p align="center">
-  <a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/button-site.svg" height="56" alt="See the website"></a>
-  <a href="https://randal-cox.github.io/masthead.inator/try/"><img src="site/shots/button-try.svg" height="56" alt="Try it with your project"></a>
+  <a href="https://randal-cox.github.io/masthead.inator/kit/"><img src="site/readme/button-1.svg" height="56" alt="Read the guide"></a>
+  <a href="https://randal-cox.github.io/masthead.inator/try/"><img src="site/readme/button-2.svg" height="56" alt="Try it"></a>
+  <a href="https://randal-cox.github.io/masthead.inator/"><img src="site/readme/button-3.svg" height="56" alt="See the website"></a>
 </p>
 
-<p align="center"><a href="https://randal-cox.github.io/masthead.inator/gallery/">Gallery</a> · <a href="https://randal-cox.github.io/masthead.inator/kit/">Guide</a> · <a href="https://randal-cox.github.io/masthead.inator/site/cite.html">How to cite</a></p>
+<p align="center"><a href="https://randal-cox.github.io/masthead.inator/gallery/">Gallery</a> · <a href="https://randal-cox.github.io/masthead.inator/site/cite.html">How to cite</a></p>
 
-Masthead.inator puts the same masthead and footer on each of your projects' websites, and writes the pages every project
-should have and few get around to: How to cite, License, and Built with.
+## TL;DR
+
+Masthead.inator puts the same masthead and footer on each of your projects’ websites, and writes the pages every project
+should have and few get around to: How to cite, License, and Built with. Copy one small folder, write one settings file, and
+run one command.
+
+<!-- masthead:end · everything below is yours. -->
 
 ## Why use it
 
@@ -72,7 +77,7 @@ projects. The third is the same welcome on GitHub as on the website.
     what really ships is marked for a person to decide, and the page isn't finished until someone has.
   - The page still says that it is a summary, not legal advice, and that the full texts are what count.
   - First test: it should agree with the summary written by hand for draft.inator, or show why not.
-- [ ] **A README for GitHub that gets people to the docs:** every project's README opens with its masthead, then a few big,
+- [x] **A README for GitHub that gets people to the docs:** every project's README opens with its masthead, then a few big,
   friendly buttons (the docs first), then a short TL;DR about the project.
   - A template to copy, and a section in the guide that says what goes in each part.
   - A command that makes it: the masthead and buttons as pictures, from the settings the project already has, and the top

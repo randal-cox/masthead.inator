@@ -9,6 +9,9 @@ export default {
   license: { page: 'site/license.html', text: 'LICENSE', say: 'Use it for anything that needs boiling.' },
   uses: { page: 'site/built-with.html', notices: 'site/notices.txt', say: 'Each project it is built with, and its license.',
     projects: [{ name: 'Water', href: 'https://example.org/water', by: 'Two hydrogens and an oxygen', version: 'Version 1', license: 'MIT', text: 'LICENSE', what: 'The part that boils.' }] },
+  readme: { url: 'https://randal-cox.github.io/masthead.inator/example/',
+    buttons: [{ href: 'guide/', label: 'Read the guide' }, { href: 'try/', label: 'Try the kettle' }],
+    tldr: 'Kettle.inator boils water, pours it, and says whose fault it was. It is made up, to show what masthead.inator does.' },
   pages: [
     { path: 'index.html', home: true, title: 'Kettle.inator', description: 'A made-up project.', body: 'home.html' },
     { path: 'try/index.html', title: 'Try it', description: 'Try the kettle.', body: 'try.html' },

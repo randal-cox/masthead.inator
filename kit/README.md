@@ -10,6 +10,7 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 |---|---|
 | `build.mjs` writes the pages, and `checkSite` says what is wrong with them | `site/site.config.mjs`: name, line, logo, menus, footer, pages |
 | `pages.mjs` draws the masthead, the footer, and the pages the kit writes itself; it runs in a browser too | Each picture, script, and style of its own |
+| `readme.mjs`: the top of the README, and its pictures | `README.md`: everything below the top |
 | `masthead.css`, `kit.css`, `kit.js`: the masthead and footer's look, the pages' look, the menus and Copy buttons | `site/pages/`: each page's words, as HTML |
 | `cite-mark.svg`: the How to cite mark, the same on every site | `site/mark.svg` and `site/icon.svg`: the logo, and the tab's icon |
 | `doc-page.mjs`: a Markdown document as a page, for a local server | `CITATION.cff`: who, which version, when; How to cite is written from it |
@@ -96,6 +97,39 @@ license comes after it, and `uses.notices` gathers every notice into one file.
 - It is a summary, not legal advice, and the full texts are what count. Say so on the page.
 
 [Draft.inator's License page](https://randal-cox.github.io/draft.inator/site/license.html) is an example.
+
+## A README that gets people to the docs
+
+Most people meet a project on GitHub first. With `readme` in the config, the builder writes the top of `README.md`, so they
+get the same welcome there as on the website:
+
+```js
+readme: {
+  url: 'https://you.github.io/your-project/',
+  buttons: [
+    { href: 'docs/', label: 'Read the docs' },
+    { href: 'try/', label: 'Try it' },
+    { href: '@', label: 'See the website' }
+  ],
+  tldr: 'Kettle.inator boils water, pours it, and says whose fault it was.'
+},
+```
+
+| Part | What goes in it |
+|---|---|
+| The masthead | Nothing to write: it is drawn from your logo, name, line, and colors, and it links to the site. To use a picture of your own, add `banner: { src, alt }`. |
+| The buttons | One to four, in `buttons`. Put the docs first. Say what the person will do: “Read the guide”, not “Documentation”. |
+| Small links | If you want them, in `links`, as the buttons are. |
+| TL;DR | Two or three sentences in `tldr`: who it is for, and what it does for them. Markdown works. |
+| Everything below | Yours. Why to use it, a picture of it in use, and how to start are good next parts. |
+
+The first time, the new top goes above the README you have. Take out what it replaces, such as the old title. After that, the
+builder changes only what is between the two `masthead` comments, so leave them in. `--check` says when it is out of date, or a
+button goes nowhere.
+
+GitHub takes the styling out of a README, so the masthead and the buttons are pictures. Each is a link with words for people
+who can't see it, and has its own background, for light and dark. They are in `site/readme/`; to keep them somewhere else, set
+`folder`.
 
 ## Only the masthead and footer
 
