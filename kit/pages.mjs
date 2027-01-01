@@ -1,6 +1,7 @@
 // The pages, as text: the masthead and footer round a page's own words, How to cite, License, and Built with. Pure, so
 // it runs in Node (build.mjs) and in a browser (a page that lets you try the masthead). `site` is the project's
 // site.config.mjs; an address that starts with "@" starts at the site's root, until rooted() writes it.
+import { footerLinks } from './footer.mjs';
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const OUT = /^(?:[a-z][a-z0-9+.-]*:|#)/i;
 const kitOf = site => site.kit || 'site/kit/';   // where the project keeps the kit
@@ -97,7 +98,7 @@ ${navigation}${navigation && citation ? '\n' : ''}${citation}
 }
 /** The footer alone. */
 export const footer = site => `  <footer class="foot">
-    <nav aria-label="About ${esc(site.name)}">${site.about.map(a => link(a)).join(' ')}</nav>
+    <nav aria-label="About ${esc(site.name)}">${footerLinks(site).map(a => link(a)).join(' ')}</nav>
 ${site.note ? `    <p>${site.note}</p>\n` : ''}  </footer>`;
 
 /** A whole page: the masthead, `page.body`, and the footer. */

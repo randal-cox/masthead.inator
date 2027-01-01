@@ -24,6 +24,8 @@ run one command.
   ready to copy.
 - **Credit is easy to pay.** Built with names each project you rely on, with its logo and its license, and gathers every
   notice into one file.
+- **Nothing is forgotten.** Every footer has What's new, Milestones, Built with, License, GitHub, and Report a problem. The
+  builder stops when one is missing or goes nowhere.
 - **Mistakes are caught before readers find them.** A test finds dead links, pictures with no description, and pages that
   are out of date.
 - **It works for everyone.** Light and dark, phone and desk, keyboard and screen reader.

@@ -5,6 +5,21 @@
 - **A README that gets people to the docs.** With `readme` in the config, the builder writes the top of `README.md`: the masthead
   and a few big buttons, as pictures, and a short TL;DR. Everything below it is left alone.
 
+## Unreleased
+
+**The footer can't leave a link out.** It has the same links in the same order on every site: What's new, Milestones, Built
+with, License, GitHub, and Report a problem. How to cite stays in the masthead. Each has its own setting in `footer`, and
+Milestones is required. The builder writes nothing, and says what to fix, when a link is missing, blank, repeated, or goes to
+a page that isn't there. Any but Milestones can be left out with a reason. Steward wrote the first version.
+
+**To move a site to this version,** replace `about` with `footer` in the site's config. The guide's [Moving from
+`about`](kit/README.md#moving-from-about) says how. A site that keeps its copy of an older kit works as before.
+
+- New file: `kit/footer.mjs`, which `kit/pages.mjs` needs. A project that copies only some of the kit's files copies it too.
+- `checkFooter` in `kit/build.mjs` is for a project whose own script makes its pages.
+- Try it asks for the project's address on GitHub, and writes the footer's settings.
+- This site and the example each have a Milestones page.
+
 ## 0.0.2
 
 Application headers may omit the citation action with `cite: false`. Empty navigation is omitted, and `home` and `navLabel` may be configured. Existing website output is preserved.
