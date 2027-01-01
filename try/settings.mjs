@@ -2,9 +2,9 @@
 
 export const COLORS = { navy: '#071f4a', cyan: '#28cce6', gold: '#e5b762' };   // kit.css's own
 export const STARTS = {
-  masthead: { name: 'Masthead.inator', tagline: 'One look, every site', mark: 'site/mark.svg', ...COLORS, nav: 'Gallery = gallery/\nTry it = try/\nGuide = kit/' },
-  draft: { name: 'Draft.inator', tagline: 'Write it, cite it, publish it.', mark: 'site/logos/draft.svg', ...COLORS, nav: 'Gallery = demo/\nTry it = try/\nDocs\n  For writers = docs/writers.html = Everything the editor does\n  For developers = docs/integration.html = Put it in your app' },
-  kettle: { name: 'Kettle.inator', tagline: 'Boil it, pour it, blame it', mark: 'site/logos/kettle.svg', navy: '#4a1f0f', cyan: '#ffb454', gold: '#f3d9b1', nav: 'Try it = try/\nDocs\n  Guide = guide/ = How to boil water' }
+  masthead: { name: 'Masthead.inator', tagline: 'One look, every site', mark: 'site/mark.svg', ...COLORS, repo: 'https://github.com/randal-cox/masthead.inator', nav: 'Gallery = gallery/\nTry it = try/\nGuide = kit/' },
+  draft: { name: 'Draft.inator', tagline: 'Write it, cite it, publish it.', mark: 'site/logos/draft.svg', ...COLORS, repo: 'https://github.com/randal-cox/draft.inator', nav: 'Gallery = demo/\nTry it = try/\nDocs\n  For writers = docs/writers.html = Everything the editor does\n  For developers = docs/integration.html = Put it in your app' },
+  kettle: { name: 'Kettle.inator', tagline: 'Boil it, pour it, blame it', mark: 'site/logos/kettle.svg', navy: '#4a1f0f', cyan: '#ffb454', gold: '#f3d9b1', repo: '', nav: 'Try it = try/\nDocs\n  Guide = guide/ = How to boil water' }
 };
 
 /** The menus typed as lines ("Name = address", and "  Name = address = note" inside the one above), for the config. */
@@ -27,6 +27,15 @@ export function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
+/** The project's address on GitHub, or '' when that isn't one (yet: it is being typed). */
+export const repoOf = text => /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(?=\/?$)/.exec(text.trim())?.[0] || '';
+/** The footer's settings. What a project with no repository leaves out, it says why. */
+export function footerOf(s) {
+  const repo = repoOf(s.repo), none = { omit: 'It is not on GitHub yet.' };
+  return { whatsNew: repo ? repo + '/releases' : none, milestones: 'milestones/', builtWith: { omit: 'Nothing is listed yet. To list it, fill in uses, and take this line out.' },
+    github: repo || none, reportProblem: repo ? repo + '/issues' : none };
+}
+
 const q = s => JSON.stringify(s);
 /** The two files to copy: site/site.config.mjs, and site/site.css (empty when the colors are the kit's own). */
 export function files(s) {
@@ -43,16 +52,12 @@ ${nav}
   ],
   cite: { page: "site/cite.html" },
   footer: {
-    milestones: "milestones/",
-    whatsNew: { omit: "No release history yet." },
-    builtWith: { omit: "Dependency information has not been configured." },
-    github: { omit: "No public repository configured." },
-    reportProblem: { omit: "No public support channel configured." }
+${Object.entries(footerOf(s)).map(([k, v]) => `    ${k}: ${v.omit ? `{ omit: ${q(v.omit)} }` : q(v)}`).join(',\n')}
   },
   license: { page: "site/license.html", text: "LICENSE" },
   pages: [
-    { path: "milestones/index.html", title: "Milestones", description: "Project milestones", body: () => '<article class="wrap top narrow"><h1>Milestones</h1><p>No milestones published yet.</p></article>' },
-    { path: "index.html", home: true, title: ${q(s.name)}, description: ${q(s.tagline)}, body: "home.html" }
+    { path: "index.html", home: true, title: ${q(s.name)}, description: ${q(s.tagline)}, body: "home.html" },
+    { path: "milestones/index.html", title: "Milestones", description: "What is done, and what comes next.", body: "milestones.html" }
   ]
 };
 `

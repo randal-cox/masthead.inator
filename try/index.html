@@ -50,6 +50,8 @@
             <label><input id="gold" type="color"> Button</label>
           </fieldset>
           <p id="contrast" role="status"></p>
+          <label>Its address on GitHub, if it has one <input id="repo" type="url" autocomplete="off" spellcheck="false" aria-describedby="repo-said"></label>
+          <p class="small" id="repo-said" role="status"></p>
           <label for="nav">Menus</label>
           <textarea id="nav" rows="7" spellcheck="false" aria-describedby="nav-how"></textarea>
           <p class="small" id="nav-how">One on each line: its name, <code>=</code>, and its address. Start a line with two
@@ -60,13 +62,14 @@
       <p id="said" role="status"></p>
       <h2>Take it with you</h2>
       <p>Copy the <a href="https://github.com/randal-cox/masthead.inator/tree/main/kit">kit folder</a> into your project as
-        <code>site/kit/</code>, then add these. The <a href="../kit/">guide</a> has the other steps.</p>
+        <code>site/kit/</code>, then add these. Write the words of
+        <code>home.html</code> and <code>milestones.html</code> in <code>site/pages/</code>. The <a href="../kit/">guide</a> has the other steps.</p>
       <section class="form"><div class="bar"><h2 id="config-h">site/site.config.mjs</h2><button type="button" class="copy" data-copy="config" aria-label="Copy site.config.mjs">Copy</button></div><pre id="config" tabindex="0" aria-labelledby="config-h"></pre></section>
       <section class="form"><div class="bar"><h2 id="css-h">site/site.css</h2><button type="button" class="copy" data-copy="css" aria-label="Copy site.css">Copy</button></div><pre id="css" tabindex="0" aria-labelledby="css-h"></pre></section>
     </section>
   </main>
   <footer class="foot">
-    <nav aria-label="About Masthead.inator"><a href="../milestones/">Milestones</a> <a href="https://github.com/randal-cox/masthead.inator/blob/main/CHANGELOG.md">What’s new</a> <a href="../site/built-with.html">Built with</a> <a href="../site/license.html">License</a> <a href="https://github.com/randal-cox/masthead.inator">GitHub</a> <a href="https://github.com/randal-cox/masthead.inator/issues">Report a problem</a></nav>
+    <nav aria-label="About Masthead.inator"><a href="../CHANGELOG.html">What’s new</a> <a href="../milestones/">Milestones</a> <a href="../site/built-with.html">Built with</a> <a href="../site/license.html">License</a> <a href="https://github.com/randal-cox/masthead.inator">GitHub</a> <a href="https://github.com/randal-cox/masthead.inator/issues">Report a problem</a></nav>
   </footer>
   <script type="module" src="../try/try.mjs"></script>
 </body>

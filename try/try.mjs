@@ -1,9 +1,9 @@
 // Try it: the boxes, the site they make (drawn by the kit's own shell), and the two files to copy.
 import { shell, rooted, esc } from '../kit/pages.mjs';
-import { STARTS, readNav, contrast, files } from './settings.mjs';
+import { STARTS, readNav, contrast, files, footerOf, repoOf } from './settings.mjs';
 
 const $ = id => document.getElementById(id), root = new URL('../', import.meta.url).href;
-const BOXES = ['name', 'tagline', 'navy', 'cyan', 'gold', 'nav'];
+const BOXES = ['name', 'tagline', 'navy', 'cyan', 'gold', 'repo', 'nav'];
 let mark, wait;
 
 const settings = () => Object.fromEntries(BOXES.map(k => [k, $(k).value]));
@@ -17,13 +17,14 @@ function start() {
 function draw() {
   $('said').textContent = '';
   const s = settings();
-  const html = shell({ kit: 'kit/', name: s.name, tagline: s.tagline, mark: 'MARK', icon: 'site/icon.svg', nav: readNav(s.nav), cite: { page: 'site/cite.html' }, footer: { milestones: 'milestones/', whatsNew: { omit: 'Preview only.' }, builtWith: { omit: 'Preview only.' }, license: 'site/license.html', github: { omit: 'Preview only.' }, reportProblem: { omit: 'Preview only.' } } },
+  const html = shell({ kit: 'kit/', name: s.name, tagline: s.tagline, mark: 'MARK', icon: 'site/icon.svg', nav: readNav(s.nav), cite: { page: 'site/cite.html' }, footer: footerOf(s), license: { page: 'site/license.html' } },
     { kind: 'home', csp: false, title: esc(s.name), description: '', body: `<section class="hero"><div class="wrap"><div><h1>${esc(s.name) || 'Your project'}</h1><p class="lede">Your own words go here.</p><p class="go"><a class="button" href="@try/">Try it</a></p></div></div></section>
 <section class="wrap tldr"><h2>Why use it</h2><p>The rest of the page is yours to write.</p></section>` });
   $('site').srcdoc = rooted(html, root).replace(root + 'MARK', () => esc(mark));
   const f = files(s);
   $('config').textContent = f.config;
   $('css').textContent = f.css || '/* Not needed: these are the colors it comes with. */';
+  $('repo-said').textContent = s.repo.trim() && !repoOf(s.repo) ? 'The whole address, such as https://github.com/you/your-project.' : '';
   $('contrast').textContent = contrast(s.navy, '#cfdef4') < 4.5 ? 'This masthead color is too light for its pale words. Try a darker one.' : '';
 }
 // A scripted page's own colors: set on its root, since a style in the text would be inline.

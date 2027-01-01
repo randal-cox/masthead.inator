@@ -8,11 +8,35 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { OUT, readCitation, citeBody, notices, licenseBody, usesBody, shell, rooted } from './pages.mjs';
-import { footerLinks } from './footer.mjs';
+import { footerError, readFooter } from './footer.mjs';
 
 export { esc, readCitation, citations } from './pages.mjs';
 
-/** Every page, as { path: html }. `root` is the project's folder. */
+// The file a local address opens, or '' when there is none. `made` is what the builder writes; `docs`, whether GitHub
+// Pages makes a page of each Markdown file.
+function opens(root, made, rel, docs) {
+  const at = path.posix.normalize(rel || '.').replace(/\/$/, '');
+  return [at, path.posix.join(at, 'index.html'), ...(docs ? [path.posix.join(at, 'README.md'), at.replace(/\.html$/, '.md')] : [])]
+    .find(f => Object.hasOwn(made, f) || fs.statSync(path.join(root, f), { throwIfNoEntry: false })?.isFile()) || '';
+}
+
+/** What is wrong with the footer, as sentences (none: nothing). `made` is the pages not written yet, as { path: html }.
+ *  For a project whose own script makes its pages, too. */
+export function checkFooter(root, site, made = {}) {
+  const { links, wrong } = readFooter(site), out = [...wrong];
+  for (const { label, href } of links) {
+    if (OUT.test(href)) continue;
+    const [page, id] = href.replace(/^@/, '').split('#').map(decodeURIComponent), rel = path.posix.normalize(page.split('?')[0]);
+    const file = rel.startsWith('..') ? '' : opens(root, made, rel, site.docs);
+    if (!file) out.push(`The footer's ${label}: nothing at ${href}`);
+    // A heading's id in a Markdown file is GitHub's to make, so only an HTML page's is looked for.
+    else if (id && /\.html$/.test(file) && ![...(made[file] ?? fs.readFileSync(path.join(root, file), 'utf8')).matchAll(/\sid="([^"]*)"/g)].some(m => m[1] === id)) out.push(`The footer's ${label}: no id="${id}" at ${href}`);
+  }
+  return out;
+}
+
+/** Every page, as { path: html }. `root` is the project's folder. Fails, before anything is written, when a link is
+ *  missing from the footer or goes nowhere. */
 export async function build(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const site = (await import(pathToFileURL(path.join(root, 'site/site.config.mjs')).href)).default, c = site.cite ? readCitation(read('CITATION.cff')) : null;
@@ -25,33 +49,16 @@ export async function build(root) {
   if (site.docs) out['_layouts/default.html'] = rooted(shell(site, { kind: 'docs', csp: false,
     title: `{% if page.title %}{{ page.title | strip_html | escape }} · {% endif %}${site.name}`, description: '{{ site.description | escape }}',
     body: '    <article class="wrap doc">\n{{ content }}\n    </article>' }), "{{ '/' | relative_url }}");
-  // Validate generated targets before writing anything, not only on a later --check.
-  for (const item of [...footerLinks(site), ...(site.cite ? [{ href: site.cite.page }] : [])]) {
-    const href = item.href.replace(/^@/, '');
-    if (OUT.test(href)) continue;
-    const [raw, fragment] = href.split('#'), target = decodeURIComponent(raw.split('?')[0]);
-    const absolute = path.resolve(root, target);
-    if (absolute !== path.resolve(root) && !absolute.startsWith(path.resolve(root) + path.sep)) throw Error(`Footer target leaves the site: ${href}`);
-    const candidates = [target, target.replace(/\/$/, '') + '/index.html'];
-    // Only a Markdown page with front matter establishes a Jekyll HTML route.
-    // An ordinary README or changelog file does not establish a published .html URL.
-    const markdown = target.endsWith('.html') ? target.replace(/\.html$/, '.md') : null;
-    if (markdown && fs.existsSync(path.join(root, markdown))) {
-      const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(read(markdown));
-      const permalink = header && /^permalink:\s*['"]?([^'"\r\n]+?)['"]?\s*$/m.exec(header[1]);
-      if (header && !fragment && (!permalink || permalink[1].replace(/^\//, '') === target)) candidates.push(markdown);
-    }
-    const file = candidates.find(f => Object.hasOwn(out, f) || fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile());
-    if (!file) throw Error(`Footer has no local page at ${href}`);
-    const content = out[file] ?? read(file);
-    if (fragment && file.endsWith('.html') && ![...content.matchAll(/\b(?:id|name)=["']([^"']*)["']/g)].some(m => m[1] === decodeURIComponent(fragment))) throw Error(`Footer has no anchor at ${href}`);
-  }
+  const wrong = checkFooter(root, site, out);
+  if (wrong.length) throw footerError(wrong);
   return out;
 }
 
 /** What is wrong with the site, as sentences (none: nothing). For the project's own tests. */
 export async function checkSite(root) {
-  const wrong = [], pages = await build(root);
+  const wrong = [];
+  let pages;
+  try { pages = await build(root); } catch (e) { if (e.wrong) return e.wrong; throw e; }
   for (const [f, html] of Object.entries(pages)) {
     const at = path.join(root, f);
     if (!fs.existsSync(at) || fs.readFileSync(at, 'utf8') !== html) wrong.push(`${f} is out of date: run node site/kit/build.mjs`);
@@ -61,9 +68,7 @@ export async function checkSite(root) {
     for (const [, u] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
       if (OUT.test(u)) continue;
       const liquid = "{{ '/' | relative_url }}", rel = (u.startsWith(liquid) ? u.slice(liquid.length) : path.posix.join(path.posix.dirname(f), u)).split(/[?#]/)[0];
-      const p = path.join(root, rel), has = x => fs.existsSync(path.join(p, x));
-      const ok = pages[rel] || (fs.existsSync(p) ? !fs.statSync(p).isDirectory() || has('index.html') || has('README.md') : fs.existsSync(p.replace(/\.html$/, '.md')));
-      if (!ok) wrong.push(`${f}: nothing at ${u}`);
+      if (!opens(root, pages, rel, true)) wrong.push(`${f}: nothing at ${u}`);
     }
   }
   return wrong;
@@ -78,8 +83,10 @@ function rootOf(dir) {
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = rootOf(path.dirname(fileURLToPath(import.meta.url)));
-  if (process.argv.includes('--check')) { const w = await checkSite(root); w.forEach(x => console.error(x)); process.exitCode = w.length ? 1 : 0; } else {
-    for (const [f, html] of Object.entries(await build(root))) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), html); console.log(f); }
+  const root = rootOf(path.dirname(fileURLToPath(import.meta.url))), say = w => { w.forEach(x => console.error(x)); process.exitCode = w.length ? 1 : 0; };
+  if (process.argv.includes('--check')) say(await checkSite(root)); else {
+    let pages = {};
+    try { pages = await build(root); } catch (e) { if (!e.wrong) throw e; say(e.wrong); }
+    for (const [f, html] of Object.entries(pages)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), html); console.log(f); }
   }
 }

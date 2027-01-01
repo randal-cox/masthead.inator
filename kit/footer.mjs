@@ -1,52 +1,66 @@
-// Shared footer roles. Destinations belong to the project; the kit never guesses URLs.
-export const FOOTER_ROLES = Object.freeze({
-  milestones: 'Milestones', whatsNew: 'What’s new', builtWith: 'Built with',
-  license: 'License', github: 'GitHub', reportProblem: 'Report a problem', cite: 'How to cite'
+// The footer's standard links: which there are, what they are called, and what is wrong with a project's settings for
+// them. Pure, as pages.mjs is. Each address is the project's own: none is ever guessed. The guide says how to set them.
+export const STANDARD = Object.freeze({
+  whatsNew: 'What’s new', milestones: 'Milestones', builtWith: 'Built with', license: 'License', github: 'GitHub',
+  reportProblem: 'Report a problem', cite: 'How to cite'
 });
+const GUIDE = 'See “The footer” in the kit’s README.md.';
 
-const address = value => {
-  if (typeof value !== 'string' || !value.trim() || value !== value.trim() || /[\s<>"\\]/.test(value)) return false;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
-    try { return ['https:', 'http:', 'mailto:'].includes(new URL(value).protocol); } catch { return false; }
+/** An error that carries every problem found, each a sentence, in `wrong`. */
+export const footerError = wrong => Object.assign(new Error(wrong.join('\n')), { wrong });
+
+const isText = s => typeof s === 'string' && !!s.trim();
+const isAddress = s => {
+  if (!isText(s) || /[\s<>"\\]/.test(s) || /^(?:\/|#)/.test(s)) return false;
+  try { decodeURIComponent(s); } catch { return false; }
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) return true;
+  try { return ['https:', 'http:', 'mailto:'].includes(new URL(s).protocol); } catch { return false; }
+};
+// One address for each place, however it is written: "a/", "@a/", and "a/index.html" are the same page.
+const place = s => {
+  const u = new URL(s.replace(/^@/, ''), 'https://site.invalid/');
+  u.pathname = u.pathname.replace(/\/index\.html$/, '/').replace(/(.)\/$/, '$1');
+  return u.href;
+};
+
+/** What the footer links to, in order ({ role, label, href }), and what is wrong with the settings, as sentences. */
+export function readFooter(site) {
+  const links = [], wrong = [], seen = new Map(), set = site.footer;
+  if (!set || typeof set !== 'object' || Array.isArray(set)) return { links, wrong: [`The footer has no settings: name its links in footer${site.about ? ', in place of about' : ''}. ${GUIDE}`] };
+  if (site.about) wrong.push(`about is no longer used: name its links in footer, and put any others in footer.more. ${GUIDE}`);
+  for (const k of Object.keys(set)) if (!Object.hasOwn(STANDARD, k) && k !== 'more') wrong.push(`footer.${k} is not one of the footer's settings: ${Object.keys(STANDARD).join(', ')}, and more.`);
+  const add = (name, link, show = true) => {
+    const at = place(link.href);
+    if (seen.has(at)) wrong.push(`${name} goes to the same place as ${seen.get(at)}: ${link.href}`); else seen.set(at, name);
+    if (show) links.push(link);
+  };
+  // The pages the kit writes itself. Their addresses are already in the config, so they are not asked for twice.
+  const own = { builtWith: ['uses.page', site.uses?.page], license: ['license.page', site.license?.page], cite: ['cite.page', site.cite?.page] };
+  for (const [role, label] of Object.entries(STANDARD)) {
+    const name = `footer.${role}`, given = set[role], [from, page] = own[role] || [];
+    if (page && given !== undefined) { wrong.push(`${name} is not needed: ${label} goes to ${from}. Take it out.`); continue; }
+    const href = page || given;
+    if (href && typeof href === 'object') {
+      if (role === 'milestones') wrong.push('footer.milestones can’t be left out: every project has a Milestones page.');
+      else if (!isText(href.omit)) wrong.push(`${name} is left out with no reason: write { omit: 'why' }.`);
+    } else if (!isAddress(href)) {
+      wrong.push(isText(href) ? `${name} is not an address a link can use: ${href}` : `${name} is missing: give ${label} an address${role === 'milestones' ? '' : ", or { omit: 'why' }"}.`);
+    } else add(page ? from : name, { role, label, href }, role !== 'cite' || !site.cite);   // the masthead has How to cite
   }
-  return !value.startsWith('//') && !value.startsWith('#') && !value.startsWith('/');
-};
-const key = href => {
-  const url = new URL(href.replace(/^@/, ''), 'https://masthead.invalid/');
-  url.pathname = url.pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '');
-  return url.href;
-};
+  const more = set.more ?? [];
+  if (!Array.isArray(more)) wrong.push('footer.more is a list: [{ href, label }].');
+  else more.forEach((l, i) => {
+    const name = `footer.more[${i}]`;
+    if (!isText(l?.label) || !isAddress(l?.href)) wrong.push(`${name} needs a label and an address.`);
+    else if (Object.values(STANDARD).some(s => s.toLowerCase() === l.label.trim().replace(/'/g, '’').toLowerCase())) wrong.push(`${name} is a standard link: set ${l.label} by its own name.`);
+    else add(name, { label: l.label, href: l.href });
+  });
+  return { links, wrong };
+}
 
-/** Validate before rendering, including callers that use only the pure shell. */
+/** The footer's links, or an error that says everything wrong with them. */
 export function footerLinks(site) {
-  const config = site.footer;
-  if (!config || typeof config !== 'object' || Array.isArray(config)) throw Error('Configure site.footer with named standard destinations; see kit/README.md#standard-footer.');
-  for (const name of Object.keys(config)) if (!Object.hasOwn(FOOTER_ROLES, name) && name !== 'extra') throw Error(`Unknown footer setting: ${name}`);
-  const defaults = { builtWith: site.uses?.page, license: site.license?.page, cite: site.cite?.page };
-  const links = [], seen = new Set();
-  for (const [role, label] of Object.entries(FOOTER_ROLES)) {
-    const value = Object.hasOwn(config, role) ? config[role] : defaults[role];
-    if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 1 && typeof value.omit === 'string' && value.omit.trim()) {
-      if (role === 'milestones') throw Error('Footer milestones requires a destination.');
-      if (defaults[role]) throw Error(`Footer ${role} cannot be omitted while its page is configured.`);
-      continue;
-    }
-    if (!address(value)) throw Error(`Footer ${role} needs a nonblank destination or an explicit { omit: 'reason' }.`);
-    if (defaults[role] && value !== defaults[role]) throw Error(`Footer ${role} must use the configured ${role} page.`);
-    const target = key(value);
-    if (seen.has(target)) throw Error(`Duplicate footer destination: ${value}`);
-    seen.add(target);
-    // Citation already has one consistent home in the masthead when enabled.
-    if (role !== 'cite' || !site.cite) links.push({ role, label, href: value });
-  }
-  if (site.about?.length) throw Error('Move site.about links to named site.footer settings or footer.extra.');
-  if (config.extra !== undefined && !Array.isArray(config.extra)) throw Error('Footer extra must be a list.');
-  for (const item of config.extra || []) {
-    if (!item || typeof item.label !== 'string' || !item.label.trim() || !address(item.href)) throw Error('Footer extra links need a label and destination.');
-    if (Object.values(FOOTER_ROLES).some(label => label.toLowerCase() === item.label.trim().toLowerCase())) throw Error(`Use the named footer role for ${item.label}.`);
-    const target = key(item.href);
-    if (seen.has(target)) throw Error(`Duplicate footer destination: ${item.href}`);
-    seen.add(target); links.push({ label: item.label, href: item.href });
-  }
+  const { links, wrong } = readFooter(site);
+  if (wrong.length) throw footerError(wrong);
   return links;
 }
