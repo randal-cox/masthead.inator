@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { OUT, readCitation, citeBody, notices, licenseBody, usesBody, shell, rooted } from './pages.mjs';
+import { footerLinks } from './footer.mjs';
 
 export { esc, readCitation, citations } from './pages.mjs';
 
@@ -24,6 +25,27 @@ export async function build(root) {
   if (site.docs) out['_layouts/default.html'] = rooted(shell(site, { kind: 'docs', csp: false,
     title: `{% if page.title %}{{ page.title | strip_html | escape }} · {% endif %}${site.name}`, description: '{{ site.description | escape }}',
     body: '    <article class="wrap doc">\n{{ content }}\n    </article>' }), "{{ '/' | relative_url }}");
+  // Validate generated targets before writing anything, not only on a later --check.
+  for (const item of [...footerLinks(site), ...(site.cite ? [{ href: site.cite.page }] : [])]) {
+    const href = item.href.replace(/^@/, '');
+    if (OUT.test(href)) continue;
+    const [raw, fragment] = href.split('#'), target = decodeURIComponent(raw.split('?')[0]);
+    const absolute = path.resolve(root, target);
+    if (absolute !== path.resolve(root) && !absolute.startsWith(path.resolve(root) + path.sep)) throw Error(`Footer target leaves the site: ${href}`);
+    const candidates = [target, target.replace(/\/$/, '') + '/index.html'];
+    // Only a Markdown page with front matter establishes a Jekyll HTML route.
+    // An ordinary README or changelog file does not establish a published .html URL.
+    const markdown = target.endsWith('.html') ? target.replace(/\.html$/, '.md') : null;
+    if (markdown && fs.existsSync(path.join(root, markdown))) {
+      const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(read(markdown));
+      const permalink = header && /^permalink:\s*['"]?([^'"\r\n]+?)['"]?\s*$/m.exec(header[1]);
+      if (header && !fragment && (!permalink || permalink[1].replace(/^\//, '') === target)) candidates.push(markdown);
+    }
+    const file = candidates.find(f => Object.hasOwn(out, f) || fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile());
+    if (!file) throw Error(`Footer has no local page at ${href}`);
+    const content = out[file] ?? read(file);
+    if (fragment && file.endsWith('.html') && ![...content.matchAll(/\b(?:id|name)=["']([^"']*)["']/g)].some(m => m[1] === decodeURIComponent(fragment))) throw Error(`Footer has no anchor at ${href}`);
+  }
   return out;
 }
 

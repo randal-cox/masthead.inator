@@ -42,9 +42,16 @@ ${own.length ? '  styles: ["site/site.css"],\n' : ''}  nav: [
 ${nav}
   ],
   cite: { page: "site/cite.html" },
-  about: [{ href: "site/license.html", label: "License" }],
+  footer: {
+    milestones: "milestones/",
+    whatsNew: { omit: "No release history yet." },
+    builtWith: { omit: "Dependency information has not been configured." },
+    github: { omit: "No public repository configured." },
+    reportProblem: { omit: "No public support channel configured." }
+  },
   license: { page: "site/license.html", text: "LICENSE" },
   pages: [
+    { path: "milestones/index.html", title: "Milestones", description: "Project milestones", body: () => '<article class="wrap top narrow"><h1>Milestones</h1><p>No milestones published yet.</p></article>' },
     { path: "index.html", home: true, title: ${q(s.name)}, description: ${q(s.tagline)}, body: "home.html" }
   ]
 };

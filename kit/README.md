@@ -35,7 +35,7 @@ lists the projects that use yours.
 
 ## What every site should have
 
-The builder can't check these for you, but every site that uses the kit should have all of them. The front page may not
+Every site that uses the kit should have all of them. The standard footer is checked by the kit. The front page may not
 fit a project with no public introduction, such as an app only its own users open: say so in that project's README.
 
 ### A logo, a name, and a line under it
@@ -106,7 +106,9 @@ import { masthead, footer, rooted } from './kit/pages.mjs';
 
 const site = { kit: 'kit/', name: 'Kettle.inator', tagline: 'Boil it, pour it, blame it', mark: 'mark.svg',
   nav: [{ href: 'guide.html', label: 'Guide' }], cite: { page: 'cite.html' },
-  about: [{ href: 'https://example.org/license', label: 'License' }] };
+  footer: { milestones: 'milestones/', whatsNew: { omit: 'No releases yet.' },
+    builtWith: { omit: 'No dependencies are shipped.' }, license: 'license.html',
+    github: { omit: 'No public repository.' }, reportProblem: { omit: 'No public support channel.' } } };
 const top = rooted(masthead(site), '../');     // for a page one folder down; '' for one at the root
 const bottom = rooted(footer(site), '../');
 ```
@@ -134,3 +136,38 @@ navigation region. Existing site settings keep their current output.
 Applications may add their own controls inside the generated header and provide
 a project stylesheet for compact spacing. Keep those controls outside the kit.
 The renderer does not attach application actions or choose an app's active tab.
+
+## Standard footer
+
+The footer has named roles in one fixed order: **Milestones**, **What’s new**,
+**Built with**, **License**, **GitHub**, **Report a problem**. **How to cite** appears
+once, in the masthead when `cite` is enabled; otherwise it can appear in the footer.
+Main navigation remains yours to arrange.
+
+```js
+footer: {
+  milestones: 'milestones/',
+  whatsNew: 'news/',
+  github: 'https://github.com/your-organization/your-project',
+  reportProblem: 'https://github.com/your-organization/your-project/issues'
+}
+```
+
+`builtWith`, `license`, and `cite` use the corresponding `uses.page`, `license.page`,
+and `cite.page` settings. Without those settings, supply their destination or an
+explicit `{ omit: 'Reason this does not apply.' }`. The same exemption is available
+for other roles except Milestones, which always needs a destination. Exemptions
+are configuration, not text shown to readers. A configured page cannot be exempted.
+No repository or support URL is invented for you.
+
+Replace the old free-form `about` list with `footer`. This is a required migration
+when adopting this candidate kit; older pinned copies are unchanged. Put additional
+links in `footer.extra: [{ href, label }]`; standard roles cannot be replaced by
+extra links. Header-only use of `masthead()` needs no footer configuration.
+
+The renderer rejects missing, blank or repeated destinations and unknown roles.
+The builder also rejects local targets that do not exist, including missing anchors
+in HTML pages, before writing any output. Markdown destinations may be source files
+or GitHub Pages `.html` routes; published routing remains the project's responsibility.
+External addresses are syntax-checked without a network request. Callers rendering
+only `footer()` must check their own local routes; `checkSite()` checks kit-built pages.

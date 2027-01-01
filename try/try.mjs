@@ -17,7 +17,7 @@ function start() {
 function draw() {
   $('said').textContent = '';
   const s = settings();
-  const html = shell({ kit: 'kit/', name: s.name, tagline: s.tagline, mark: 'MARK', icon: 'site/icon.svg', nav: readNav(s.nav), cite: { page: 'site/cite.html' }, about: [{ href: 'site/license.html', label: 'License' }] },
+  const html = shell({ kit: 'kit/', name: s.name, tagline: s.tagline, mark: 'MARK', icon: 'site/icon.svg', nav: readNav(s.nav), cite: { page: 'site/cite.html' }, footer: { milestones: 'milestones/', whatsNew: { omit: 'Preview only.' }, builtWith: { omit: 'Preview only.' }, license: 'site/license.html', github: { omit: 'Preview only.' }, reportProblem: { omit: 'Preview only.' } } },
     { kind: 'home', csp: false, title: esc(s.name), description: '', body: `<section class="hero"><div class="wrap"><div><h1>${esc(s.name) || 'Your project'}</h1><p class="lede">Your own words go here.</p><p class="go"><a class="button" href="@try/">Try it</a></p></div></div></section>
 <section class="wrap tldr"><h2>Why use it</h2><p>The rest of the page is yours to write.</p></section>` });
   $('site').srcdoc = rooted(html, root).replace(root + 'MARK', () => esc(mark));
