@@ -10,6 +10,7 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 |---|---|
 | `build.mjs` writes the pages, and `checkSite` says what is wrong with them | `site/site.config.mjs`: name, line, logo, menus, footer, pages |
 | `pages.mjs` draws the masthead, the footer, and the pages the kit writes itself; it runs in a browser too | Each picture, script, and style of its own |
+| `footer.mjs`: the footer's standard links, and what is wrong with a project's settings for them | `site/pages/milestones.html`: what is done, and what comes next |
 | `licenses.mjs`: what the licenses add up to, for the License page | |
 | `masthead.css`, `kit.css`, `kit.js`: the masthead and footer's look, the pages' look, the menus and Copy buttons | `site/pages/`: each page's words, as HTML |
 | `cite-mark.svg`: the How to cite mark, the same on every site | `site/mark.svg` and `site/icon.svg`: the logo, and the tab's icon |
@@ -23,7 +24,7 @@ The kit knows nothing about the project it is in. Everything of the project's ow
    Its `styles` names the project's own stylesheet, if any: `:root { --navy: #3b1f4a; }` there changes the masthead.
    [Try it](../try/) writes both files for you.
 4. Write the pages' words in `site/pages/`, with [what every site should
-   have](#what-every-site-should-have). An address that starts with `@` starts at the site's root.
+   have](#what-every-site-should-have), a Milestones page among them. An address that starts with `@` starts at the site's root.
 5. Run `node site/kit/build.mjs`, and commit what it writes.
 6. In a test, assert that `checkSite(root)` finds nothing: pages out of date, dead links, pictures with no words, or
    anything inline.
@@ -36,8 +37,9 @@ lists the projects that use yours.
 
 ## What every site should have
 
-The builder can't check these for you, but every site that uses the kit should have all of them. The front page may not
-fit a project with no public introduction, such as an app only its own users open: say so in that project's README.
+The builder checks [the footer](#the-footer). It can't check the rest for you, but every site that uses the kit should have
+all of them. The front page may not fit a project with no public introduction, such as an app only its own users open: say
+so in that project's README.
 
 ### A logo, a name, and a line under it
 
@@ -84,6 +86,11 @@ Give every project in `uses` its `logo`, where it has one:
 - Use the project's official logo, and follow its rules for using it.
 - Keep the file in your own site, such as `site/logos/`, never loaded from someone else's. Write down where it came from.
 - If a project has no logo, leave `logo` out. Don't draw one for it, or make a badge.
+
+### A Milestones page
+
+Say what is out now, what is under way, and what is planned, and keep the three apart, so nobody takes a plan for a promise
+already kept. It can be a page in `site/pages/`, or a roadmap the project already has. [The footer](#the-footer) links it.
 
 ### What the licenses add up to
 
@@ -144,6 +151,53 @@ It knows MIT, ISC, 0BSD, BSD-2-Clause, BSD-3-Clause, Zlib, Unlicense, CC0-1.0, A
 AGPL-3.0, LGPL-2.1, and LGPL-3.0. `licenses.mjs` says where in each license every answer comes from. To add words of your own
 after the table, use `summary` too. The table is a summary, not legal advice, and it says so.
 
+## The footer
+
+Every site's footer has the same links, in the same order, so that nobody has to hunt for them. The kit draws them from
+named settings, and the builder writes nothing until each one is right.
+
+| Link | Where it goes | Setting |
+|---|---|---|
+| What’s new | each release, and what changed in it | `footer.whatsNew` |
+| **Milestones** | what is done, what is under way, and what is planned | `footer.milestones`, always needed |
+| Built with | the page the kit writes from `uses` | `uses.page` |
+| License | the page the kit writes from `license` | `license.page` |
+| GitHub | the repository | `footer.github` |
+| Report a problem | where to say that something is wrong | `footer.reportProblem` |
+| How to cite | in the masthead, not the footer, so it is linked once | `cite.page` |
+
+```js
+footer: {
+  whatsNew: 'CHANGELOG.html',
+  milestones: 'milestones/',
+  github: 'https://github.com/you/your-project',
+  reportProblem: 'https://github.com/you/your-project/issues'
+},
+```
+
+- **To leave one out, say why:** `github: { omit: 'The code is not public.' }`. The reason is for whoever reads the config,
+  and is never on the page. Milestones can't be left out.
+- **A project with no `uses`, `license`, or `cite`** sets `footer.builtWith`, `footer.license`, or `footer.cite` itself: an
+  address, or why not. With `cite: false`, How to cite goes in the footer.
+- **Links of your own** go last: `more: [{ href: 'team/', label: 'Team' }]`.
+- **The menus in the masthead are yours.** Nothing here limits them.
+
+The builder stops when a link is missing or blank, when two go to the same place, when a setting's name is misspelled, and
+when a page on your own site, or the part of it after `#`, isn't there. It doesn't open other people's sites, or look for
+the part after `#` in a Markdown document. A Markdown document counts as a page only with `docs: true`.
+
+### Moving from `about`
+
+Before, the footer was a free list named `about`, and a link could be forgotten. A site that takes this version of the kit
+has to change its config:
+
+1. Copy the whole kit, with its new file, `footer.mjs`.
+2. Take `about` out, and write `footer` as above. Built with and License need no line of their own: they come from
+   `uses` and `license`.
+3. Make a Milestones page if there isn't one. A roadmap you already have will do: give its address.
+4. Put any other links in `footer.more`.
+5. Build. What is left to fix is said in sentences.
+
 ## Only the masthead and footer
 
 A project whose own script makes its pages can take just these, and keep its own stylesheet:
@@ -153,7 +207,9 @@ import { masthead, footer, rooted } from './kit/pages.mjs';
 
 const site = { kit: 'kit/', name: 'Kettle.inator', tagline: 'Boil it, pour it, blame it', mark: 'mark.svg',
   nav: [{ href: 'guide.html', label: 'Guide' }], cite: { page: 'cite.html' },
-  about: [{ href: 'https://example.org/license', label: 'License' }] };
+  license: { page: 'license.html' },
+  footer: { whatsNew: 'news.html', milestones: 'milestones.html', builtWith: { omit: 'It uses nothing.' },
+    github: 'https://github.com/you/kettle', reportProblem: 'https://github.com/you/kettle/issues' } };
 const top = rooted(masthead(site), '../');     // for a page one folder down; '' for one at the root
 const bottom = rooted(footer(site), '../');
 ```
@@ -161,6 +217,14 @@ const bottom = rooted(footer(site), '../');
 Put `top` first in `<body>`, `bottom` last, and an `id="main"` on `<main>`, which Skip to content goes to. Each page also
 links `kit/masthead.css` and `kit/kit.js`. Take out the page's own rules for `header`, `nav`, and `footer`, or they
 change these too. `citeBody(site, readCitation(text))` writes How to cite's words from `CITATION.cff`.
+
+[The footer](#the-footer) has the same links here. `footer(site)` fails when one is missing, blank, or repeated. To find the
+ones that go nowhere, run this in a test, once your pages are written:
+
+```js
+import { checkFooter } from './kit/build.mjs';
+assert.deepEqual(checkFooter('the/folder/your/pages/are/in', site), []);
+```
 
 ## Classes for the words
 

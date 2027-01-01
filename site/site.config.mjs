@@ -5,7 +5,7 @@ export default {
   name: 'Masthead.inator', tagline: 'One look, every site', mark: 'site/mark.svg', icon: 'site/icon.svg',
   nav: [{ href: 'gallery/', label: 'Gallery' }, { href: 'try/', label: 'Try it' }, { href: 'kit/', label: 'Guide' }],
   cite: { page: 'site/cite.html' },
-  about: [{ href: 'index.html', label: 'Masthead.inator' }, { href: 'site/built-with.html', label: 'Built with' }, { href: 'site/license.html', label: 'License' }, { href: REPO, label: 'GitHub' }, { href: REPO + '/issues', label: 'Report a problem' }],
+  footer: { whatsNew: 'CHANGELOG.html', milestones: 'milestones/', github: REPO, reportProblem: REPO + '/issues' },
   license: { page: 'site/license.html', text: 'LICENSE', sums: true, say: 'Use it for anything, in a commercial product too. Keep this notice with your copy.' },
   uses: { page: 'site/built-with.html', say: 'Nothing but itself: no packages, and no fonts or scripts from anywhere else. Node.js runs the builder on your own computer, and nothing of it is in your site.',
     usedBy: [
@@ -17,6 +17,7 @@ export default {
   pages: [
     { path: 'index.html', home: true, title: 'Masthead.inator: one look, every site', description: 'One masthead and footer for a family of websites, and the pages every project should have.', body: 'home.html' },
     { path: 'gallery/index.html', title: 'Gallery', description: 'Sites that use masthead.inator.', body: 'gallery.html' },
-    { path: 'try/index.html', title: 'Try it', description: 'Change the settings, and see the masthead change.', body: 'try.html', styles: ['try/try.css'], scripts: ['try/try.mjs'] }
+    { path: 'try/index.html', title: 'Try it', description: 'Change the settings, and see the masthead change.', body: 'try.html', styles: ['try/try.css'], scripts: ['try/try.mjs'] },
+    { path: 'milestones/index.html', title: 'Milestones', description: 'What is out, and what comes next.', body: 'milestones.html' }
   ]
 };
