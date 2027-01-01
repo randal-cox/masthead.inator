@@ -56,9 +56,13 @@ shows them at http://localhost:4340/.
 
 ## To come
 
-- **Pedigree:** for each project, the projects it uses, the projects that use it, and notes about their licenses. Built
-  with, and its Used by list, are the first parts.
-- **What the licenses add up to, worked out for you.** From the same list of projects, a first draft of the License page's
+### 0.1.0 · “Pedigree”
+
+Where a project comes from, and what that means for someone who uses it. Both parts work from one list of projects.
+
+- [ ] **The family tree:** for each project, the projects it uses, the projects that use it, and notes about their licenses.
+  Built with, and its Used by list, are the first parts.
+- [ ] **What the licenses add up to, worked out for you:** a first draft of the License page's
   summary: what you can do, what you owe, and which license says so.
   - Plain rules, and no language model. A standard license is recognized from its text, and what it allows, asks for, and
     rules out comes from a table that says where each entry came from.
