@@ -44,6 +44,9 @@ Type in a name, a line under it, colors, and menus, watch the masthead change, a
 Copy `kit/` into your project as `site/kit/`, and follow [its README](kit/README.md). [`example/`](example/) is the
 smallest project that uses all of it.
 
+Every site should also have a [front page that welcomes people, each project's own logo on Built with, and a plain summary
+of its licenses](kit/README.md#what-every-site-should-have).
+
 Change the kit here, not in a project's copy. Then copy it to each project that uses it, so the sites stay the same.
 
 ## Test it
