@@ -36,10 +36,28 @@
       <h1>Built with</h1>
       <p class="lede">Each project it is built with, and its license.</p>
       <p><a href="../site/notices.txt">Every notice in one file</a>, to put in your own app.</p>
+      <section class="family" aria-labelledby="family">
+        <h2 id="family">The family tree</h2>
+        <h3 id="family-up">Projects that use it</h3>
+        <ul class="up" aria-labelledby="family-up">
+          <li><a href="#use-by-teapot-inator">Teapot.inator</a> <small>MIT</small></li>
+        </ul>
+        <p class="self"><strong>Kettle.inator</strong></p>
+        <h3 id="family-down">Projects it uses</h3>
+        <ul class="down" aria-labelledby="family-down">
+          <li><a href="#use-water">Water</a> <small>MIT</small>
+            <ul aria-label="What Water uses">
+              <li><a href="https://example.org/hydrogen">Hydrogen</a> <small>MIT</small></li>
+              <li><a href="https://example.org/oxygen">Oxygen</a> <small>ISC</small> <small>Shared with the air.</small></li>
+            </ul>
+          </li>
+        </ul>
+      </section>
       <section class="use">
-        <h2><a href="https://example.org/water">Water</a></h2>
+        <h2 id="use-water"><a href="https://example.org/water">Water</a></h2>
         <p>The part that boils.</p>
         <p class="small">Two hydrogens and an oxygen. Version 1. MIT license.</p>
+        <p class="small">The license is for the water in this example. Your tap has its own terms.</p>
         <details><summary>The Water license</summary><pre class="license" tabindex="0" aria-label="The Water license">MIT License
 
 Copyright (c) 2026 masthead.inator contributors
@@ -61,6 +79,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      </section>
+      <h2 id="used-by">Used by</h2>
+      <section class="use">
+        <h3 id="use-by-teapot-inator"><a href="https://example.org/teapot">Teapot.inator</a></h3>
+        <p>A made-up teapot, which waits for the kettle.</p>
+        <p class="small">MIT license.</p>
       </section>
     </div>
   </main>

@@ -69,6 +69,17 @@ main .top > h2 { margin-top: 2.5rem; }
 .copy:hover { border-color: var(--link); }
 
 /* Built with, and License */
+/* The family tree: who uses it above, itself in the middle, and what it uses below, with a line for each step down. */
+.family { margin: 1.75rem 0 2.5rem; }
+.family h3 { margin: 1rem 0 .25rem; font: 700 .95rem var(--sans); color: var(--muted); }
+.family ul { margin: 0; padding: 0 0 0 1.5rem; list-style: none; }
+.family li { position: relative; padding: .3rem 0; }
+.family li::before { content: ""; position: absolute; left: -1.1rem; top: 0; bottom: 0; border-left: 2px solid var(--line); }
+.family li::after { content: ""; position: absolute; left: -1.1rem; top: 1.1rem; width: .8rem; border-top: 2px solid var(--line); }
+.family .down li:last-child::before { bottom: auto; height: 1.1rem; }
+.family small { margin-left: .5rem; color: var(--muted); font-size: .88rem; }
+.family .self { width: fit-content; max-width: 100%; margin: .6rem 0; padding: .5rem 1rem; background: var(--navy); color: #fff; border-left: 4px solid var(--gold); border-radius: 6px; font: 500 1.2rem/1.3 var(--serif); }
+.family .self strong { font-weight: 500; }
 .use { padding: 1.25rem 0; border-top: 1px solid var(--line); }
 .use.has-logo { padding-left: 7.25rem; position: relative; }
 /* A logo on white in a dark theme too: some are drawn in black. */

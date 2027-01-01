@@ -61,7 +61,7 @@ shows them at http://localhost:4340/.
 Where a project comes from, and what that means for someone who uses it. The first two parts work from one list of
 projects. The third is the same welcome on GitHub as on the website.
 
-- [ ] **The family tree:** for each project, the projects it uses, the projects that use it, and notes about their licenses.
+- [x] **The family tree:** for each project, the projects it uses, the projects that use it, and notes about their licenses.
   Built with, and its Used by list, are the first parts.
 - [ ] **What the licenses add up to, worked out for you:** a first draft of the License page's
   summary: what you can do, what you owe, and which license says so.

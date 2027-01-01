@@ -8,7 +8,10 @@ export default {
   about: [{ href: 'site/built-with.html', label: 'Built with' }, { href: 'site/license.html', label: 'License' }],
   license: { page: 'site/license.html', text: 'LICENSE', say: 'Use it for anything that needs boiling.' },
   uses: { page: 'site/built-with.html', notices: 'site/notices.txt', say: 'Each project it is built with, and its license.',
-    projects: [{ name: 'Water', href: 'https://example.org/water', by: 'Two hydrogens and an oxygen', version: 'Version 1', license: 'MIT', text: 'LICENSE', what: 'The part that boils.' }] },
+    projects: [{ name: 'Water', href: 'https://example.org/water', by: 'Two hydrogens and an oxygen', version: 'Version 1', license: 'MIT', text: 'LICENSE', what: 'The part that boils.',
+      note: 'The license is for the water in this example. Your tap has its own terms.',
+      uses: [{ name: 'Hydrogen', href: 'https://example.org/hydrogen', license: 'MIT' }, { name: 'Oxygen', href: 'https://example.org/oxygen', license: 'ISC', note: 'Shared with the air.' }] }],
+    usedBy: [{ name: 'Teapot.inator', href: 'https://example.org/teapot', license: 'MIT', what: 'A made-up teapot, which waits for the kettle.' }] },
   pages: [
     { path: 'index.html', home: true, title: 'Kettle.inator', description: 'A made-up project.', body: 'home.html' },
     { path: 'try/index.html', title: 'Try it', description: 'Try the kettle.', body: 'try.html' },

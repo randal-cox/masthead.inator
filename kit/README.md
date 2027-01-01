@@ -33,6 +33,24 @@ when Pages is set to build from a branch. A project whose Pages come from a work
 `uses` in the config writes Built with: each project you use, who made it, its license, and its logo. `usedBy` in it
 lists the projects that use yours.
 
+### The family tree
+
+Built with opens with a family tree: the projects that use yours, yours, and the projects it uses. It is drawn from the same
+list, so there is nothing else to keep. To show what a project in the list uses in its turn, give it `uses`, and to say
+something about its license, `note`:
+
+```js
+projects: [
+  { name: 'Ink', href: 'https://example.org/ink', by: 'A. Maker', version: 'Version 2', license: 'MIT', text: 'vendor/ink/LICENSE',
+    what: 'The part that writes.', note: 'Its pictures have a license of their own.',
+    uses: ['Water', { name: 'Soot', href: 'https://example.org/soot', license: 'ISC' }] },
+  { name: 'Water', … }
+]
+```
+
+A name in quotes is another project in the list, and its part of the page says who else here uses it. One that isn't in the
+list is written out, with its own `uses` if it has any. The builder stops at a name it can't find, or a circle.
+
 ## What every site should have
 
 The builder can't check these for you, but every site that uses the kit should have all of them. The front page may not
