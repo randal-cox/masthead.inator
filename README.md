@@ -56,7 +56,16 @@ shows them at http://localhost:4340/.
 
 ## To come
 
-Pedigree: for each project, the projects it uses, the projects that use it, and notes about their licenses. Built with,
-and its Used by list, are the first parts.
+- **Pedigree:** for each project, the projects it uses, the projects that use it, and notes about their licenses. Built
+  with, and its Used by list, are the first parts.
+- **What the licenses add up to, worked out for you.** From the same list of projects, a first draft of the License page's
+  summary: what you can do, what you owe, and which license says so.
+  - Plain rules, and no language model. A standard license is recognized from its text, and what it allows, asks for, and
+    rules out comes from a table that says where each entry came from.
+  - Licenses that don't go together are pointed out.
+  - Nothing is guessed. A license it doesn't know, one whose words were changed, a choice between two, or a question of
+    what really ships is marked for a person to decide, and the page isn't finished until someone has.
+  - The page still says that it is a summary, not legal advice, and that the full texts are what count.
+  - First test: it should agree with the summary written by hand for draft.inator, or show why not.
 
 MIT license.
