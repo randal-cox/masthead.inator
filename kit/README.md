@@ -21,7 +21,8 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 3. Write `site/site.config.mjs`. masthead.inator's `example/` is a small one, and draft.inator's is a full one.
    Its `styles` names the project's own stylesheet, if any: `:root { --navy: #3b1f4a; }` there changes the masthead.
    [Try it](../try/) writes both files for you.
-4. Write the pages' words in `site/pages/`. An address that starts with `@` starts at the site's root.
+4. Write the pages' words in `site/pages/`, with [what every site should
+   have](#what-every-site-should-have). An address that starts with `@` starts at the site's root.
 5. Run `node site/kit/build.mjs`, and commit what it writes.
 6. In a test, assert that `checkSite(root)` finds nothing: pages out of date, dead links, pictures with no words, or
    anything inline.
@@ -31,6 +32,59 @@ when Pages is set to build from a branch. A project whose Pages come from a work
 
 `uses` in the config writes Built with: each project you use, who made it, its license, and its logo. `usedBy` in it
 lists the projects that use yours.
+
+## What every site should have
+
+The builder can't check these for you, but every site that uses the kit should have all three. The first may not fit a
+project with no public introduction, such as an app only its own users open: say so in that project's README.
+
+### A front page that welcomes people
+
+The logo leads to an introduction, not straight into the app. Someone who has never heard of the project should learn
+from the first screen:
+
+- who it is for, and what it helps them do, in their words;
+- what it looks like in use, in a real picture of it;
+- where to begin: one clear button that opens the working app. A gallery can be a second, quieter one.
+
+Reasons to use it, and its parts one at a time, come further down. [Draft.inator's front
+page](https://randal-cox.github.io/draft.inator/) is a good one to copy from. To start, in `site/pages/home.html`:
+
+```html
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Boil the water. Keep the kitchen.</h1>
+      <p class="lede">Kettle.inator is for people who want tea and have been told to be careful.</p>
+      <p class="go"><a class="button" href="@try/">Try it</a> <a class="button quiet" href="@gallery/">See the gallery</a></p>
+    </div>
+    <a class="shot" href="@try/"><img src="@site/shots/app.jpg" width="1280" height="800" alt="What the picture shows, in words."></a>
+  </div>
+</section>
+```
+
+If the app was the front page until now, keep its old addresses working, with whatever comes after the `?` and the `#`.
+
+### Each project's own logo on Built with
+
+Give every project in `uses` its `logo`, where it has one:
+
+- Use the project's official logo, and follow its rules for using it.
+- Keep the file in your own site, such as `site/logos/`, never loaded from someone else's. Write down where it came from.
+- If a project has no logo, leave `logo` out. Don't draw one for it, or make a badge.
+
+### What the licenses add up to
+
+License should say, in plain words, what someone may do with the project **as it ships**, with everything in it, and what
+they owe in return. Write it in a file of its own in `site/pages/`, and name that file in `license.summary`. The full
+license comes after it, and `uses.notices` gathers every notice into one file.
+
+- Cover each license that is really in what you ship. “Everything is MIT” is often not true.
+- Where a project offers a choice of licenses, say which one you chose.
+- Say which notices have to be kept, `NOTICE` files too, and where they are.
+- It is a summary, not legal advice, and the full texts are what count. Say so on the page.
+
+[Draft.inator's License page](https://randal-cox.github.io/draft.inator/site/license.html) is an example.
 
 ## Only the masthead and footer
 
