@@ -1,7 +1,7 @@
 // Takes the pictures in site/shots/ from the running site (npm start), and draft.inator's from its own. Needs Playwright.
 const { chromium } = require('playwright'), path = require('node:path');
 const B = process.env.SITE_URL || 'http://localhost:4340/', out = path.join(__dirname, '../site/shots/');
-const SITES = { draft: process.env.DRAFT_URL || 'https://randal-cox.github.io/draft.inator/', kettle: B + 'example/index.html', masthead: B };
+const SITES = { draft: process.env.DRAFT_URL || 'https://randal-cox.github.io/draft.inator/', cite: 'https://randal-cox.github.io/cite.inator/', kettle: B + 'example/index.html', masthead: B };
 (async () => {
   const b = await chromium.launch(), page = async (w, h) => (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, colorScheme: 'light' })).newPage();
   for (const [name, url] of Object.entries(SITES)) {

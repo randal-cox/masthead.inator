@@ -10,6 +10,7 @@ export default {
   uses: { page: 'site/built-with.html', say: 'Nothing but itself: no packages, and no fonts or scripts from anywhere else. Node.js runs the builder on your own computer, and nothing of it is in your site.',
     usedBy: [
       { name: 'Draft.inator', href: 'https://randal-cox.github.io/draft.inator/', logo: 'site/logos/draft.svg', what: 'An editor for articles with citations, figures, and footnotes.' },
+      { name: 'Cite.inator', href: 'https://randal-cox.github.io/cite.inator/', logo: 'site/logos/cite.svg', what: 'Citations in an article, from a DOI to the finished reference. It makes its own pages, and takes only the masthead and footer.' },
       { name: 'Masthead.inator', href: 'https://randal-cox.github.io/masthead.inator/', logo: 'site/mark.svg', what: 'This site. You are looking at it.' }
     ] },
   docs: true,
