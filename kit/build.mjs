@@ -14,10 +14,10 @@ export { esc, readCitation, citations } from './pages.mjs';
 /** Every page, as { path: html }. `root` is the project's folder. */
 export async function build(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-  const site = (await import(pathToFileURL(path.join(root, 'site/site.config.mjs')).href)).default, c = readCitation(read('CITATION.cff'));
+  const site = (await import(pathToFileURL(path.join(root, 'site/site.config.mjs')).href)).default, c = site.cite ? readCitation(read('CITATION.cff')) : null;
   const out = {}, put = (file, page) => { out[file] = rooted(shell(site, page), '../'.repeat(file.split('/').length - 1)); };
   for (const p of site.pages) put(p.path, { ...p, title: p.home ? p.title : `${p.title} · ${site.name}`, body: (typeof p.body === 'function' ? p.body() : read('site/pages/' + p.body)).trimEnd() });
-  put(site.cite.page, { title: `How to cite · ${site.name}`, description: `How to cite ${c.title}, in APA, Chicago, MLA, and BibTeX.`, body: citeBody(site, c) });
+  if (site.cite) put(site.cite.page, { title: `How to cite · ${site.name}`, description: `How to cite ${c.title}, in APA, Chicago, MLA, and BibTeX.`, body: citeBody(site, c) });
   if (site.license) put(site.license.page, { title: `License · ${site.name}`, description: `The license of ${site.name}.`, body: licenseBody(site, read(site.license.text), read) });
   if (site.uses) put(site.uses.page, { title: `Built with · ${site.name}`, description: `The projects ${site.name} is built with, and their licenses.`, body: usesBody(site, read) });
   if (site.uses?.notices) out[site.uses.notices] = notices(site, read);

@@ -123,3 +123,14 @@ picture of the app; `narrow` is a page of reading.
 
 The kit's home is [masthead.inator](https://github.com/randal-cox/masthead.inator). Change it there, then copy it to each
 project, so the copies stay the same.
+
+## Application headers
+
+Use `cite: false` when citation is not a primary application action. An empty
+`nav` then omits the navigation region. `home` overrides the brand destination
+(for example `'#main'` inside a dashboard); `navLabel` names a non-default
+navigation region. Existing site settings keep their current output.
+
+Applications may add their own controls inside the generated header and provide
+a project stylesheet for compact spacing. Keep those controls outside the kit.
+The renderer does not attach application actions or choose an app's active tab.

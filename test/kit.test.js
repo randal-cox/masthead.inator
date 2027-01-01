@@ -72,3 +72,9 @@ test('the masthead and footer alone are the ones on every page, with addresses f
   assert.doesNotMatch(rooted(masthead(site), ''), /"@/);
   assert.match(rooted(masthead(site), '../'), /src="\.\.\/site\/mark\.svg"/);
 });
+
+test('application header omits citation and empty navigation, with a configurable brand destination',()=>{
+ const html=masthead({name:'Atlas',tagline:'A local workspace',mark:'mark.svg',home:'#main',nav:[],cite:false});
+ assert.doesNotMatch(html,/<nav|How to cite/);assert.match(html,/class="brand" href="#main"/);
+ const nav=masthead({name:'Atlas',mark:'mark.svg',nav:[{href:'#one',label:'One'}],navLabel:'Workspace',cite:false});assert.match(nav,/aria-label="Workspace"/);assert.match(nav,/href="#one"/);
+});
