@@ -6,8 +6,6 @@
   license says so, worked out by rules from the license files. What the rules can't tell is asked, and the page waits for
   the answer. `node site/kit/build.mjs --licenses` shows it all. Nothing changes for a site that doesn't ask for it.
 
-## Unreleased
-
 ## 0.0.3 · 2027-01-01 · A footer that can’t be forgotten
 
 **The footer can't leave a link out.** It has the same links in the same order on every site: What's new, Milestones, Built
