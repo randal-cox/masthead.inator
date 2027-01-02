@@ -1,6 +1,6 @@
 // The pages, as text: the masthead and footer round a page's own words, How to cite, License, and Built with. Pure, so
 // it runs in Node (build.mjs) and in a browser (a page that lets you try the masthead). `site` is the project's
-// site.config.mjs; an address that starts with "@" starts at the site's root, until rooted() writes it.
+// settings; an address that starts with "@" starts at the site's root, until rooted() writes it.
 import { footerLinks } from './footer.mjs';
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const OUT = /^(?:[a-z][a-z0-9+.-]*:|#)/i;
@@ -53,7 +53,7 @@ export const notices = (site, read) => [[site.name, site.license.text], ...(site
   .map(([name, f]) => `${'='.repeat(78)}\n${name}\n${'='.repeat(78)}\n\n${read(f).trim()}\n`).join('\n');
 // A license, or another plain text, as it is in its file.
 const plainText = (label, text) => `<pre class="license" tabindex="0" aria-label="${esc(label)}">${esc(text.trim())}</pre>`;
-// `sums` is what the licenses add up to (licenses.mjs), where the config asks for it.
+// `sums` is what the licenses add up to (licenses.mjs), where the settings ask for it.
 export const licenseBody = (site, text, read, sums = '') => `    <div class="wrap top narrow">
       <h1>License</h1>
 ${site.license.say ? `      <p class="lede">${site.license.say}</p>\n` : ''}${sums}${site.license.summary ? read('site/pages/' + site.license.summary).trimEnd() + '\n' : ''}      <h2 id="full">The license in full</h2>

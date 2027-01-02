@@ -16,8 +16,8 @@ function project(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.cpSync(path.join(here, 'example'), dir, { recursive: true });
   fs.cpSync(path.join(here, 'kit'), path.join(dir, 'site/kit'), { recursive: true });
-  const config = path.join(dir, 'site/site.config.mjs');
-  fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(/^  kit: .*\n/m, ''));   // a copy in site/kit/ needs none
+  const config = path.join(dir, 'site/site.json'), { kit, ...site } = JSON.parse(fs.readFileSync(config, 'utf8'));
+  fs.writeFileSync(config, JSON.stringify(site));   // a copy in site/kit/ needs no kit
   execFileSync(process.execPath, [path.join(dir, 'site/kit/build.mjs')]);
   return dir;
 }
@@ -25,7 +25,7 @@ function project(t) {
 test('the example builds, nothing on it is wrong, and every page has one masthead and footer', async t => {
   const dir = project(t), pages = Object.entries(await build(dir)).filter(([f]) => f.endsWith('.html'));
   assert.deepEqual(await checkSite(dir), []);
-  assert.deepEqual(pages.map(([f]) => f).sort(), ['guide/index.html', 'index.html', 'milestones/index.html', 'site/built-with.html', 'site/cite.html', 'site/license.html', 'try/index.html']);
+  assert.deepEqual(pages.map(([f]) => f).sort(), ['guide/index.html', 'index.html', 'milestones/index.html', 'site/built-with.html', 'site/cite.html', 'site/license.html', 'try/index.html', 'whats-new/index.html']);
   for (const [f, html] of pages) for (const c of ['mast', 'foot']) assert.equal(html.split(`class="${c}"`).length, 2, `${f}: ${c}`);
 });
 
@@ -39,7 +39,7 @@ test('Try it: menus as lines, a warning color, and files a project can use', asy
   assert.ok(contrast('#000000', '#ffffff') === 21 && contrast('#ffe066', '#cfdef4') < 4.5);
   assert.equal(files(STARTS.masthead).css, '');
   const f = files({ ...STARTS.kettle, name: 'O"Kettle\\', nav: '' }), dir = project(t);
-  fs.writeFileSync(path.join(dir, 'site/site.config.mjs'), f.config);
+  fs.writeFileSync(path.join(dir, 'site/site.json'), f.config);
   fs.writeFileSync(path.join(dir, 'site/site.css'), f.css);
   execFileSync(process.execPath, [path.join(dir, 'site/kit/build.mjs')]);
   assert.deepEqual(await checkSite(dir), []);
@@ -67,7 +67,7 @@ test('the kit names no project of its own', () => {
 });
 
 test('the masthead and footer alone are the ones on every page, with addresses for where the page is', async () => {
-  const site = (await import('../site/site.config.mjs')).default, page = (await build(here))['gallery/index.html'];
+  const site = JSON.parse(fs.readFileSync(path.join(here, 'site/site.json'), 'utf8')), page = (await build(here))['gallery/index.html'];
   for (const part of [masthead(site), footer(site)]) assert.ok(page.includes(rooted(part, '../')));
   assert.doesNotMatch(rooted(masthead(site), ''), /"@/);
   assert.match(rooted(masthead(site), '../'), /src="\.\.\/site\/mark\.svg"/);

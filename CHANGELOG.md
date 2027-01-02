@@ -2,6 +2,15 @@
 
 ## 0.1.0 · “Pedigree” (not released yet)
 
+- **One file to fill out.** The settings are in `site/site.json`. The builder draws everything from it, and says in plain words
+  what is missing, misspelled, or goes nowhere. `--to-json` writes it from an older `site.config.mjs`, which still works.
+- **A README that gets people to the docs.** The builder gives `README.md` the site's own masthead, with its menus and How to
+  cite, a few big buttons, a TL;DR, and the footer's links. Everything between is left alone. `readme` is now needed, if only
+  to say why there is none.
+- **The example follows every standard,** with What's new, GitHub, and Report a problem in its footer.
+
+**To move a site to this version,** follow [Moving to this version](moving.md).
+
 - **What the licenses add up to.** With `sums` in `license`, the License page says what someone can do, what they owe, and which
   license says so, worked out by rules from the license files. What the rules can't tell is asked, and the page waits for
   the answer. `node site/kit/build.mjs --licenses` shows it all. Nothing changes for a site that doesn't ask for it.

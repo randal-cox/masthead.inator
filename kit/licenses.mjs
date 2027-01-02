@@ -1,5 +1,5 @@
 // What the licenses add up to: a first draft of License's summary, worked out by plain rules from the license files the
-// config names. A standard license is recognized from its words. Anything else is a question for a person, and the page
+// settings name. A standard license is recognized from its words. Anything else is a question for a person, and the page
 // isn't written until someone has answered it. The guide says how. Node alone, no packages, and nothing is looked up.
 //   node site/kit/build.mjs --licenses   says what was found, what there is to decide, and the draft
 import { createHash } from 'node:crypto';
@@ -128,7 +128,7 @@ const list = (a, and = 'and') => (a.length < 3 ? a.join(` ${and} `) : `${a.slice
 /** The names in an expression such as "MIT OR Apache-2.0", and whether it offers a choice. */
 const named = s => ({ names: String(s || '').replace(/[()]/g, ' ').split(/\s+(?:OR|AND)\s+/).map(x => x.trim().replace(/-(?:only|or-later)$/, '')).filter(Boolean), choice: /\sOR\s/.test(s || '') });
 
-/** Everything worked out: { parts, asks, out, decided }. `read` gives the text of a file the config names. */
+/** Everything worked out: { parts, asks, out, decided }. `read` gives the text of a file the settings name. */
 export function addUp(site, read) {
   const set = site.license.sums === true ? {} : site.license.sums || {}, decided = set.decided || [], used = new Set(), asks = [], parts = [], out = [], extra = [];
   const answer = id => { const d = decided.find(x => x.about === id); if (d) used.add(d); return d; };
@@ -138,9 +138,9 @@ export function addUp(site, read) {
   for (const p of projects) {
     if (p.ships === undefined) { ask(`${p.name}: ships`, `Does ${p.name} go out with ${site.name}?`, `In uses.projects, give ${p.name} ships: true, or ships: false when people get it some other way.`); continue; }
     if (!p.ships) { out.push(p); continue; }
-    if (!p.text) { ask(`${p.name}: text`, `${p.name} ships, and the config names no file with its license.`, 'Give it text: the license file’s address.'); continue; }
+    if (!p.text) { ask(`${p.name}: text`, `${p.name} ships, and the settings name no file with its license.`, 'Give it text: the license file’s address.'); continue; }
     const { names, choice } = named(p.license);
-    if (choice && !names.includes(p.chosen)) { ask(`${p.name}: chosen`, `${p.name} offers a choice: ${list(names, 'or')}. Which one do you take?`, `Give it chosen: '${names[0]}', or another of them.`); continue; }
+    if (choice && !names.includes(p.chosen)) { ask(`${p.name}: chosen`, `${p.name} offers a choice: ${list(names, 'or')}. Which one do you take?`, `Give it "chosen": "${names[0]}", or another of them.`); continue; }
     const here = new Set();
     for (const [n, file] of [p.text, ...(p.more || []).map(([, f]) => f)].entries()) {
       const text = read(file), { found, rest, like } = readLicense(text);
@@ -149,7 +149,7 @@ export function addUp(site, read) {
         if (choice && id !== p.chosen && names.includes(id)) continue;   // the one not taken
         const d = answer(`${p.name}: ${id}`);
         if (d?.leaveOut) continue;
-        if (!n && names.length && !names.includes(id) && !p.self) ask(`${p.name}: ${id}`, `The config says ${p.name} is ${p.license}, and ${file} has ${id} in it too.`, 'Correct its license in the config, or say why it doesn’t count.');
+        if (!n && names.length && !names.includes(id) && !p.self) ask(`${p.name}: ${id}`, `The settings say ${p.name} is ${p.license}, and ${file} has ${id} in it too.`, 'Correct its license in the settings, or say why it doesn’t count.');
         add(id, p.name, !!n);
       }
       const unread = rest.length ? rest : !found.length ? [text.trim().slice(0, 600)] : [];
@@ -160,7 +160,7 @@ export function addUp(site, read) {
         ask(id, close ? `${file}: this reads like ${list(like, 'or')}, and its words are not the standard ones.` : found.length ? `${file}: this is beside the license, and the kit can’t tell what it asks.` : `${file}: not a license the kit knows.`, 'Read it, and say what it comes to.', words);
       }
     }
-    if (!p.self) for (const id of choice ? [p.chosen] : names) if (!here.has(id) && !asks.some(a => a.id.startsWith(p.name + ': '))) ask(`${p.name}: license`, `The config says ${p.name} is ${id}, and its license file doesn’t.`, 'Correct its license, or its text.');
+    if (!p.self) for (const id of choice ? [p.chosen] : names) if (!here.has(id) && !asks.some(a => a.id.startsWith(p.name + ': '))) ask(`${p.name}: license`, `The settings say ${p.name} is ${id}, and its license file doesn’t.`, 'Correct its license, or its text.');
   }
   const has = id => parts.some(p => p.id === id), who = id => list([...new Set(parts.filter(p => p.id === id).map(p => p.who))]);
   for (const [[a, b], source] of CLASHES) if (has(a) && has(b) && !answer(`${a} with ${b}`)) ask(`${a} with ${b}`, `${a} (${who(a)}) and ${b} (${who(b)}) don’t go together in one work: ${source}`, 'Take one of them out, or say why they aren’t one work here.');
@@ -221,6 +221,6 @@ ${sum.decided.map(d => `        <li>${esc(d.about.replace(/: [0-9a-f]{8}$/, ''))
 export function report(site, read) {
   const sum = addUp(site, read), ids = [...new Set(sum.parts.map(p => p.id))];
   return [`Found in what ${site.name} ships:`, ...ids.map(id => `  ${id}: ${list([...new Set(sum.parts.filter(p => p.id === id).map(p => p.who))])}`), '',
-    ...(sum.asks.length ? [`To decide (${sum.asks.length}):`, ...sum.asks.flatMap(a => ['', `  ${a.says}`, ...(a.text ? a.text.split('\n').map(l => `    | ${l}`) : []), `  ${a.how}`, ...(/: (?:ships|chosen|text|license)$/.test(a.id) ? [] : [`  In license.sums.decided: { about: '${a.id.replace(/'/g, "\\'")}', why: '…' }`])])] : ['Nothing left to decide.']),
+    ...(sum.asks.length ? [`To decide (${sum.asks.length}):`, ...sum.asks.flatMap(a => ['', `  ${a.says}`, ...(a.text ? a.text.split('\n').map(l => `    | ${l}`) : []), `  ${a.how}`, ...(/: (?:ships|chosen|text|license)$/.test(a.id) ? [] : [`  In license.sums.decided: { "about": ${JSON.stringify(a.id)}, "why": "…" }`])])] : ['Nothing left to decide.']),
     '', sum.asks.length ? 'The table so far:' : 'The table:', ...rows(sum).map(r => `  ${r.can}? ${r.answer}. ${r.know.join(' ')} [${r.all ? 'All of them' : r.says.map(s => s.id || s.who.join(', ')).join(', ')}]`)].join('\n');
 }

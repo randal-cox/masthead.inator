@@ -99,13 +99,13 @@ test('a link to a local page that isn’t there, or to a part of it that isn’t
 });
 
 test('the builder writes nothing, and says why, when a link is missing or dead', async t => {
-  for (const [from, to, says] of [["milestones: 'milestones/', ", '', /^footer\.milestones is missing/], ["milestones: 'milestones/'", "milestones: 'gone/'", /^The footer's Milestones: nothing at gone\//]]) {
-    const dir = folder(t), config = path.join(dir, 'site/site.config.mjs');
+  for (const [to, says] of [[undefined, /^footer\.milestones is missing/], ['gone/', /^The footer's Milestones: nothing at gone\//]]) {
+    const dir = folder(t), config = path.join(dir, 'site/site.json');
     fs.cpSync(path.join(here, 'example'), dir, { recursive: true });
     fs.cpSync(path.join(here, 'kit'), path.join(dir, 'site/kit'), { recursive: true });
-    const text = fs.readFileSync(config, 'utf8').replace(/^  kit: .*\n/m, '');
-    assert.ok(text.includes(from));
-    fs.writeFileSync(config, text.replace(from, to));
+    const { kit, ...site } = JSON.parse(fs.readFileSync(config, 'utf8'));
+    site.footer.milestones = to;
+    fs.writeFileSync(config, JSON.stringify(site));
     fs.rmSync(path.join(dir, 'index.html'));
     const run = spawnSync(process.execPath, [path.join(dir, 'site/kit/build.mjs')], { encoding: 'utf8' });
     assert.equal(run.status, 1);

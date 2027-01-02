@@ -1,16 +1,21 @@
-<a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/banner.jpg" width="100%" alt="A great golden mastodon with cyan tusks. Every site its own. All of them family. One masthead for all your projects."></a>
+<!-- masthead:top · written by the site kit from the site’s settings. Change it there. -->
+<p><a href="https://randal-cox.github.io/masthead.inator/"><picture><source media="(max-width: 640px)" srcset="site/readme/masthead-name-small.svg"><img src="site/readme/masthead-name.svg" width="43%" align="top" alt="Masthead.inator: One look, every site"></picture></a><a href="https://randal-cox.github.io/masthead.inator/gallery/"><picture><source media="(max-width: 640px)" srcset="site/readme/masthead-menu-1-small.svg"><img src="site/readme/masthead-menu-1.svg" width="14%" align="top" alt="Gallery"></picture></a><a href="https://randal-cox.github.io/masthead.inator/try/"><picture><source media="(max-width: 640px)" srcset="site/readme/masthead-menu-2-small.svg"><img src="site/readme/masthead-menu-2.svg" width="13%" align="top" alt="Try it"></picture></a><a href="https://randal-cox.github.io/masthead.inator/kit/"><picture><source media="(max-width: 640px)" srcset="site/readme/masthead-menu-3-small.svg"><img src="site/readme/masthead-menu-3.svg" width="11%" align="top" alt="Guide"></picture></a><a href="https://randal-cox.github.io/masthead.inator/site/cite.html"><picture><source media="(max-width: 640px)" srcset="site/readme/masthead-cite-small.svg"><img src="site/readme/masthead-cite.svg" width="19%" align="top" alt="How to cite"></picture></a></p>
 
-<h1 align="center">masthead.inator</h1>
+<p><a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/banner.jpg" width="100%" alt="Masthead.inator: a great golden mastodon with cyan tusks. Every site its own. All of them family. One masthead for all your projects."></a></p>
 
 <p align="center">
-  <a href="https://randal-cox.github.io/masthead.inator/"><img src="site/shots/button-site.svg" height="56" alt="See the website"></a>
-  <a href="https://randal-cox.github.io/masthead.inator/try/"><img src="site/shots/button-try.svg" height="56" alt="Try it with your project"></a>
+  <a href="https://randal-cox.github.io/masthead.inator/kit/"><img src="site/readme/button-1.svg" height="56" alt="Read the guide"></a>
+  <a href="https://randal-cox.github.io/masthead.inator/try/"><img src="site/readme/button-2.svg" height="56" alt="Try it"></a>
+  <a href="https://randal-cox.github.io/masthead.inator/"><img src="site/readme/button-3.svg" height="56" alt="See the website"></a>
 </p>
 
-<p align="center"><a href="https://randal-cox.github.io/masthead.inator/gallery/">Gallery</a> · <a href="https://randal-cox.github.io/masthead.inator/kit/">Guide</a> · <a href="https://randal-cox.github.io/masthead.inator/site/cite.html">How to cite</a></p>
+## TL;DR
 
-Masthead.inator puts the same masthead and footer on each of your projects' websites, and writes the pages every project
-should have and few get around to: How to cite, License, and Built with.
+Masthead.inator puts the same masthead and footer on each of your projects’ websites, and writes the pages every project
+should have and few get around to: How to cite, License, and Built with. Copy one small folder, write one settings file, and
+run one command.
+
+<!-- masthead:end · everything from here to the next masthead line is yours. -->
 
 ## Why use it
 
@@ -43,8 +48,8 @@ Type in a name, a line under it, colors, and menus, watch the masthead change, a
 
 ## Use it
 
-Copy `kit/` into your project as `site/kit/`, and follow [its README](kit/README.md). [`example/`](example/) is the
-smallest project that uses all of it.
+Copy `kit/` into your project as `site/kit/`, and follow [its README](kit/README.md): fill out one file, run one command. [`example/`](example/) is the
+smallest project that uses all of it. Have an older copy? See [Moving to this version](moving.md).
 
 Every site should also have [a logo, a name, and a line under it; a front page that welcomes people; each project's own logo
 on Built with; and a plain summary of its licenses](kit/README.md#what-every-site-should-have).
@@ -77,7 +82,7 @@ projects. The third is the same welcome on GitHub as on the website.
     what really ships is marked for a person to decide, and the page isn't finished until someone has.
   - The page still says that it is a summary, not legal advice, and that the full texts are what count.
   - First test: it should agree with the summary written by hand for draft.inator, or show why not.
-- [ ] **A README for GitHub that gets people to the docs:** every project's README opens with its masthead, then a few big,
+- [x] **A README for GitHub that gets people to the docs:** every project's README opens with its masthead, then a few big,
   friendly buttons (the docs first), then a short TL;DR about the project.
   - A template to copy, and a section in the guide that says what goes in each part.
   - A command that makes it: the masthead and buttons as pictures, from the settings the project already has, and the top
@@ -87,3 +92,8 @@ projects. The third is the same welcome on GitHub as on the website.
   - First test: masthead.inator's own README.
 
 MIT license.
+
+<!-- masthead:foot · written by the site kit from the site’s settings. Change it there. -->
+<hr>
+<p align="center"><a href="https://randal-cox.github.io/masthead.inator/CHANGELOG.html"><b>What’s new</b></a> · <a href="https://randal-cox.github.io/masthead.inator/milestones/"><b>Milestones</b></a> · <a href="https://randal-cox.github.io/masthead.inator/site/built-with.html"><b>Built with</b></a> · <a href="https://randal-cox.github.io/masthead.inator/site/license.html"><b>License</b></a> · <a href="https://github.com/randal-cox/masthead.inator"><b>GitHub</b></a> · <a href="https://github.com/randal-cox/masthead.inator/issues"><b>Report a problem</b></a></p>
+<!-- masthead:foot-end -->

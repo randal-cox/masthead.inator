@@ -36,30 +36,19 @@ export function footerOf(s) {
     github: repo || none, reportProblem: repo ? repo + '/issues' : none };
 }
 
-const q = s => JSON.stringify(s);
-/** The two files to copy: site/site.config.mjs, and site/site.css (empty when the colors are the kit's own). */
+/** The two files to copy: site/site.json, and site/site.css (empty when the colors are the kit's own). */
 export function files(s) {
-  const item = i => `{ href: ${q(i.href)}, label: ${q(i.label)}, note: ${q(i.note)} }`;
-  const nav = readNav(s.nav).map(m => (m.items ? `    { label: ${q(m.label)}, items: [\n${m.items.map(i => '      ' + item(i)).join(',\n')}\n    ] }` : `    { href: ${q(m.href)}, label: ${q(m.label)} }`)).join(',\n');
-  const own = Object.keys(COLORS).filter(k => s[k] !== COLORS[k]);
+  const own = Object.keys(COLORS).filter(k => s[k] !== COLORS[k]), [, owner, project] = /github\.com\/([^/]+)\/([^/]+)/.exec(repoOf(s.repo)) || [];
   return {
     css: own.length ? `:root {\n${own.map(k => `  --${k}: ${s[k]};`).join('\n')}\n}\n` : '',
-    config: `export default {
-  name: ${q(s.name)}, tagline: ${q(s.tagline)},
-  mark: "site/mark.svg", icon: "site/icon.svg",
-${own.length ? '  styles: ["site/site.css"],\n' : ''}  nav: [
-${nav}
-  ],
-  cite: { page: "site/cite.html" },
-  footer: {
-${Object.entries(footerOf(s)).map(([k, v]) => `    ${k}: ${v.omit ? `{ omit: ${q(v.omit)} }` : q(v)}`).join(',\n')}
-  },
-  license: { page: "site/license.html", text: "LICENSE" },
-  pages: [
-    { path: "index.html", home: true, title: ${q(s.name)}, description: ${q(s.tagline)}, body: "home.html" },
-    { path: "milestones/index.html", title: "Milestones", description: "What is done, and what comes next.", body: "milestones.html" }
-  ]
-};
-`
+    config: JSON.stringify({
+      name: s.name, tagline: s.tagline, mark: 'site/mark.svg', icon: 'site/icon.svg', ...(own.length ? { styles: ['site/site.css'] } : {}),
+      nav: readNav(s.nav), cite: { page: 'site/cite.html' }, footer: footerOf(s), license: { page: 'site/license.html', text: 'LICENSE' },
+      readme: owner ? { url: `https://${owner.toLowerCase()}.github.io/${project}/`, tldr: 'Who it is for, and what it does for them, in two or three sentences.' } : { omit: 'It is not on GitHub yet.' },
+      pages: [
+        { path: 'index.html', home: true, title: s.name, description: s.tagline || s.name, body: 'home.html' },
+        { path: 'milestones/index.html', title: 'Milestones', description: 'What is done, and what comes next.', body: 'milestones.html' }
+      ]
+    }, null, 2) + '\n'
   };
 }
