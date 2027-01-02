@@ -5,8 +5,6 @@
 - **The family tree.** Built with opens with the projects that use yours and the projects it uses, and what those use in turn.
   It comes from the list you already have. A project in it can have a `note` about its license.
 
-## Unreleased
-
 ## 0.0.3 · 2027-01-01 · A footer that can’t be forgotten
 
 **The footer can't leave a link out.** It has the same links in the same order on every site: What's new, Milestones, Built
