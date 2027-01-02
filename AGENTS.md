@@ -17,7 +17,7 @@ shipping boundaries need human decisions. Do not present inferred compatibility
 or a generated summary as legal advice.
 
 Every pull request description starts with a `## Try it` section, as in the template: a line `Try page: /kit/` naming the
-page that shows the change, then up to about 8 short, numbered steps saying what to do and what should happen.
+page that shows the change, then at most five short, numbered steps saying what to do and what should happen.
 `./bin/serve <number>` opens that page and prints the steps.
 
 Use the author's identity and ORCID from CITATION.cff. Product copy speaks to

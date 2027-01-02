@@ -5,8 +5,9 @@ Try page: /
 1. Look for …
 2. Click …, and check that …
 
-<!-- Up to about 8 short steps in plain words: what to do, and what should happen. `./bin/serve <number>` opens the
-Try page and prints these steps in the terminal, so a person knows what to check. Keep the "Try page:" line. -->
+<!-- At most five short steps in plain words: what to click, and what should happen. New or unchecked things first. Put
+text to paste in backticks. If there is nothing to look at, say so in one line. `./bin/serve <number>` opens the Try page
+and prints these steps in the terminal. Keep the "Try page:" line, and look at the page in Safari's engine first. -->
 
 ## What changed
 
