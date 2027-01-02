@@ -1,0 +1,94 @@
+{
+  "kit": "../kit/",
+  "styles": [
+    "site/site.css"
+  ],
+  "name": "Kettle.inator",
+  "tagline": "Boil it, pour it, blame it",
+  "mark": "site/mark.svg",
+  "icon": "site/icon.svg",
+  "nav": [
+    {
+      "href": "try/",
+      "label": "Try it"
+    },
+    {
+      "label": "Docs",
+      "items": [
+        {
+          "href": "guide/",
+          "label": "Guide",
+          "note": "How to boil water"
+        }
+      ]
+    }
+  ],
+  "cite": {
+    "page": "site/cite.html"
+  },
+  "footer": {
+    "whatsNew": "whats-new/",
+    "milestones": "milestones/",
+    "github": "https://github.com/randal-cox/masthead.inator/tree/main/example",
+    "reportProblem": "https://github.com/randal-cox/masthead.inator/issues"
+  },
+  "license": {
+    "page": "site/license.html",
+    "text": "LICENSE",
+    "sums": true,
+    "say": "Use it for anything that needs boiling."
+  },
+  "uses": {
+    "page": "site/built-with.html",
+    "notices": "site/notices.txt",
+    "say": "Each project it is built with, and its license.",
+    "projects": [
+      {
+        "name": "Water",
+        "href": "https://example.org/water",
+        "by": "Two hydrogens and an oxygen",
+        "version": "Version 1",
+        "license": "MIT",
+        "text": "LICENSE",
+        "ships": true,
+        "what": "The part that boils."
+      }
+    ]
+  },
+  "readme": {
+    "tldr": "Kettle.inator boils water, pours it, and says whose fault it was. It is made up, to show what masthead.inator does."
+  },
+  "pages": [
+    {
+      "path": "index.html",
+      "home": true,
+      "title": "Kettle.inator",
+      "description": "A made-up project.",
+      "body": "home.html"
+    },
+    {
+      "path": "try/index.html",
+      "title": "Try it",
+      "description": "Try the kettle.",
+      "body": "try.html"
+    },
+    {
+      "path": "guide/index.html",
+      "title": "Guide",
+      "description": "How to boil water.",
+      "body": "guide.html"
+    },
+    {
+      "path": "whats-new/index.html",
+      "title": "What’s new",
+      "description": "Each release of the kettle, and what changed in it.",
+      "body": "whats-new.html"
+    },
+    {
+      "path": "milestones/index.html",
+      "title": "Milestones",
+      "description": "What the kettle does now, and what comes next.",
+      "body": "milestones.html"
+    }
+  ]
+}

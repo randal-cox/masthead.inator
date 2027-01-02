@@ -12,6 +12,7 @@ import { OUT, readCitation, citeBody, notices, licenseBody, usesBody, shell, roo
 import { footerError, readFooter } from './footer.mjs';
 import { licenseSums, report } from './licenses.mjs';
 import { colors, readme } from './readme.mjs';
+import { isProject, moveToJson, readSettings } from './settings.mjs';
 
 export { esc, readCitation, citations } from './pages.mjs';
 
@@ -42,9 +43,11 @@ export function checkFooter(root, site, made = {}) {
  *  missing from the footer or goes nowhere. */
 export async function build(root) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-  const site = (await import(pathToFileURL(path.join(root, 'site/site.config.mjs')).href)).default, c = site.cite ? readCitation(read('CITATION.cff')) : null;
+  const site = await readSettings(root), c = site.cite ? readCitation(read('CITATION.cff')) : null;
   const out = {}, put = (file, page) => { out[file] = rooted(shell(site, page), '../'.repeat(file.split('/').length - 1)); };
-  for (const p of site.pages) put(p.path, { ...p, title: p.home ? p.title : `${p.title} · ${site.name}`, body: (typeof p.body === 'function' ? p.body() : read('site/pages/' + p.body)).trimEnd() });
+  // A page's words are a file in site/pages/: HTML, or a script whose default export returns it.
+  const body = async b => (typeof b === 'function' ? b() : /\.mjs$/.test(b) ? (await import(pathToFileURL(path.join(root, 'site/pages', b)).href)).default() : read('site/pages/' + b));
+  for (const p of site.pages) put(p.path, { ...p, title: p.home ? p.title : `${p.title} · ${site.name}`, body: (await body(p.body)).trimEnd() });
   if (site.cite) put(site.cite.page, { title: `How to cite · ${site.name}`, description: `How to cite ${c.title}, in APA, Chicago, MLA, and BibTeX.`, body: citeBody(site, c) });
   if (site.license) put(site.license.page, { title: `License · ${site.name}`, description: `The license of ${site.name}.`, body: licenseBody(site, read(site.license.text), read, site.license.sums ? licenseSums(site, read) : '') });
   if (site.uses) put(site.uses.page, { title: `Built with · ${site.name}`, description: `The projects ${site.name} is built with, and their licenses.`, body: usesBody(site, read) });
@@ -54,13 +57,19 @@ export async function build(root) {
     body: '    <article class="wrap doc">\n{{ content }}\n    </article>' }), "{{ '/' | relative_url }}");
   const wrong = checkFooter(root, site, out);
   if (wrong.length) throw footerError(wrong);
-  if (site.readme) {
+  if (!site.readme.omit) {
     const type = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }[path.extname(site.mark).toLowerCase()];
     const mark = type === 'image/svg+xml' ? { type, text: read(site.mark) } : { type, base64: fs.readFileSync(path.join(root, site.mark)).toString('base64') };
-    Object.assign(out, readme(site, fs.existsSync(path.join(root, 'README.md')) ? read('README.md') : '', mark, colors([(site.kit || 'site/kit/') + 'masthead.css', ...(site.styles || [])].map(read))));
+    const kit = site.kit || 'site/kit/', has = f => fs.existsSync(path.join(root, f)), home = has('CITATION.cff') ? /^url:\s*"?([^"\s]+)/m.exec(read('CITATION.cff'))?.[1] : '';
+    Object.assign(out, readme(site, has('README.md') ? read('README.md') : '', { mark, cite: { type: 'image/svg+xml', text: read(kit + 'cite-mark.svg') } }, colors([kit + 'masthead.css', ...(site.styles || [])].map(read)), home));
+    const gone = readmeLinks(out['README.md'], site.readme.url || home).filter(([rel]) => !opens(root, out, rel, true));
+    if (gone.length) throw footerError(gone.map(([, u]) => `README.md: nothing at ${u}`));
   }
   return out;
 }
+
+// The addresses in the parts of a README that the kit writes, as [where in the project, as written]. Other sites' are left out.
+const readmeLinks = (text, url) => [...text.replace(/<!-- masthead:end\b[^]*?<!-- masthead:foot\b/, '').matchAll(/\s(href|src|srcset)="([^"]*)"/g)].map(([, k, u]) => [k !== 'href' ? u : u.startsWith(url) ? u.slice(url.length).split(/[?#]/)[0] : null, u]).filter(([rel]) => rel !== null);
 
 /** What is wrong with the site, as sentences (none: nothing). For the project's own tests. */
 export async function checkSite(root) {
@@ -70,13 +79,6 @@ export async function checkSite(root) {
   for (const [f, html] of Object.entries(pages)) {
     const at = path.join(root, f);
     if (!fs.existsSync(at) || fs.readFileSync(at, 'utf8') !== html) wrong.push(`${f} is out of date: run node site/kit/build.mjs`);
-    if (f === 'README.md') {
-      const { url } = (await import(pathToFileURL(path.join(root, 'site/site.config.mjs')).href)).default.readme, top = html.split('<!-- masthead:end')[0];
-      for (const [, k, u] of top.matchAll(/\s(href|src)="([^"]*)"/g)) {
-        const rel = k === 'src' ? u : u.startsWith(url) ? u.slice(url.length).split(/[?#]/)[0] : null;
-        if (rel !== null && !OUT.test(rel) && !pages[rel] && !fs.existsSync(path.join(root, rel)) && !fs.existsSync(path.join(root, rel.replace(/\.html$/, '.md')))) wrong.push(`README.md: nothing at ${u}`);
-      }
-    }
     if (!/\.html$/.test(f)) continue;
     if (/\son[a-z]+=|\sstyle=|<style|<script(?![^>]*\ssrc=)/i.test(html)) wrong.push(`${f}: something inline, which its Content Security Policy refuses`);
     for (const [img] of html.matchAll(/<img\b[^>]*>/g)) if (!/\salt="/.test(img)) wrong.push(`${f}: no alt: ${img}`);
@@ -89,20 +91,21 @@ export async function checkSite(root) {
   return wrong;
 }
 
-// The project the kit is in: the nearest folder above it with a site/site.config.mjs.
+// The project the kit is in: the nearest folder above it with the settings.
 function rootOf(dir) {
   for (let d = dir; ; d = path.dirname(d)) {
-    if (fs.existsSync(path.join(d, 'site/site.config.mjs'))) return d;
-    if (d === path.dirname(d)) throw new Error('No site/site.config.mjs in any folder above the kit.');
+    if (isProject(d)) return d;
+    if (d === path.dirname(d)) { const wrong = ['No folder above the kit has a site/site.json. Write one first: see “Take it to another project” in the kit’s README.md.']; throw Object.assign(new Error(wrong[0]), { wrong }); }
   }
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = rootOf(path.dirname(fileURLToPath(import.meta.url))), say = w => { w.forEach(x => console.error(x)); process.exitCode = w.length ? 1 : 0; };
-  if (process.argv.includes('--licenses')) console.log(report((await import(pathToFileURL(path.join(root, 'site/site.config.mjs')).href)).default, f => fs.readFileSync(path.join(root, f), 'utf8')));
-  else if (process.argv.includes('--check')) say(await checkSite(root)); else {
-    let pages = {};
-    try { pages = await build(root); } catch (e) { if (!e.wrong) throw e; say(e.wrong); }
-    for (const [f, html] of Object.entries(pages)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), html); console.log(f); }
-  }
+  const say = w => { w.forEach(x => console.error(x)); process.exitCode = w.length ? 1 : 0; };
+  try {
+    const root = rootOf(path.dirname(fileURLToPath(import.meta.url))), does = a => process.argv.includes(a);
+    if (does('--to-json')) console.log(await moveToJson(root));
+    else if (does('--licenses')) console.log(report(await readSettings(root), f => fs.readFileSync(path.join(root, f), 'utf8')));
+    else if (does('--check')) say(await checkSite(root));
+    else for (const [f, html] of Object.entries(await build(root))) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), html); console.log(f); }
+  } catch (e) { if (!e.wrong) throw e; say(e.wrong); }
 }

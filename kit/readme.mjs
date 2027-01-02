@@ -1,70 +1,106 @@
-// The top of a project's README on GitHub: its masthead, a few big buttons, and a short TL;DR, from the settings the site
-// already has. GitHub takes styling out of a README, so the masthead and the buttons are pictures that are links, each with
-// words for people who can't see it. They carry their own background, so they are right in light and dark. Pure.
+// The project's README on GitHub: the site's own masthead, a few big buttons, and a TL;DR at the top, and the footer's
+// links at the bottom, all from the settings the site already has. GitHub takes styling out of a README, so the masthead
+// is a row of pictures, each a link with words for people who can't see it. Each is drawn twice, for a wide window and
+// for a phone. Pure: it returns files, and writes none.
 import { esc, OUT } from './pages.mjs';
+import { footerLinks } from './footer.mjs';
 
-export const START = '<!-- masthead:top · written by the site kit from `readme` in site/site.config.mjs. Change it there. -->';
-export const END = '<!-- masthead:end · everything below is yours. -->';
-const HEAD = /<!-- masthead:top\b[^]*?-->/g, TAIL = /<!-- masthead:end\b[^]*?-->/g;
+const FROM = 'written by the site kit from the site’s settings. Change it there.';
+export const START = `<!-- masthead:top · ${FROM} -->`;
+export const END = '<!-- masthead:end · everything from here to the next masthead line is yours. -->';
+export const FOOT = `<!-- masthead:foot · ${FROM} -->`;
+export const FOOT_END = '<!-- masthead:foot-end -->';
+const MARKS = [/<!-- masthead:top\b[^]*?-->/g, /<!-- masthead:end\b[^]*?-->/g, /<!-- masthead:foot(?!-)\b[^]*?-->/g, /<!-- masthead:foot-end\b[^]*?-->/g];
 const stop = s => { throw Object.assign(new Error(s), { wrong: [s] }); };
 const SERIF = 'Georgia, \'Times New Roman\', serif', SANS = '-apple-system, \'Segoe UI\', Helvetica, Arial, sans-serif';
+const WIDE = { w: 900, h: 78 }, SMALL = { w: 360, h: 56 };   // the whole masthead's size; 78 is its height on the site too
 
 /** The site's own colors: the last stylesheet that sets one wins, as in a browser. */
 export const colors = sheets => Object.fromEntries(['navy', 'cyan', 'gold'].map(k => [k, sheets.map(s => new RegExp(`--${k}:\\s*(#[0-9a-f]{3,8})\\b`, 'i').exec(s)?.[1]).filter(Boolean).at(-1)]));
 
-// The logo, drawn inside another picture. `mark` is { type, text } for an SVG, or { type, base64 } for any other.
-function logo(mark, x, y, size) {
+// A picture drawn inside another. `art` is { type, text } for an SVG, or { type, base64 } for any other.
+function inside(art, x, y, size) {
   const at = `x="${x}" y="${y}" width="${size}" height="${size}"`;
-  if (mark.type !== 'image/svg+xml') return `<image ${at} href="data:${mark.type};base64,${mark.base64}"/>`;
-  const [, attrs, inner] = /<svg\b([^>]*)>([^]*)<\/svg>/i.exec(mark.text) || stop('The logo is not an SVG picture the README can use.');
+  if (art.type !== 'image/svg+xml') return `<image ${at} href="data:${art.type};base64,${art.base64}"/>`;
+  const [, attrs, inner] = /<svg\b([^>]*)>([^]*)<\/svg>/i.exec(art.text) || stop('The logo is not an SVG picture the README can use.');
   const one = k => new RegExp(`\\s${k}="([^"]*)"`).exec(attrs)?.[1];
   const box = one('viewBox') || `0 0 ${parseFloat(one('width')) || 64} ${parseFloat(one('height')) || 64}`;
   const rest = attrs.replace(/\s(?:xmlns|viewBox|width|height|x|y|role|aria-[a-z]+|class|id)="[^"]*"/g, '');
   return `<svg ${at} viewBox="${box}"${rest}>${inner}</svg>`;
 }
-/** The masthead as a picture. */
-export function mastheadPicture(site, mark, c) {
-  const fit = (s, most, each) => Math.min(most, Math.floor(1040 / (Math.max(1, s.length) * each)));
-  const name = fit(site.name, 72, .56), line = fit(site.tagline || '', 36, .54);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="200" viewBox="0 0 1280 200"><rect width="1280" height="200" rx="14" fill="${c.navy}"/><rect x="40" y="194" width="1200" height="6" rx="3" fill="${c.cyan}"/>${logo(mark, 44, 34, 128)}<text x="204" y="${site.tagline ? 100 : 122}" font-family="${SERIF}" font-size="${name}" fill="#ffffff">${esc(site.name)}</text>${site.tagline ? `<text x="206" y="154" font-family="${SANS}" font-size="${line}" font-weight="600" fill="#a5c2e4">${esc(site.tagline)}</text>` : ''}</svg>\n`;
+const size = s => [...String(s)].length;
+const words = (s, x, y, px, fill, more = '') => `<text x="${x}" y="${y}" font-family="${SANS}" font-size="${px}" font-weight="700" fill="${fill}"${more}>${esc(s)}</text>`;
+const fit = (s, most, each, room) => Math.min(most, Math.floor(room / (Math.max(1, size(s)) * each) * 10) / 10);
+
+/** The masthead, as rows of { file, label, href, percent, wide, small }: each a picture that is a link. */
+export function mastheadPictures(site, { mark, cite }, c) {
+  const draw = (percent, { w, h }, what) => { const at = Math.round(w * percent) / 100; return `<svg xmlns="http://www.w3.org/2000/svg" width="${at}" height="${h}" viewBox="0 0 ${at} ${h}"><rect width="${at}" height="${h}" fill="${c.navy}"/>${what(at)}</svg>\n`; };
+  const piece = (file, label, href, percent, wide, small) => ({ file, label, href, percent, wide: draw(percent, WIDE, wide), small: draw(percent, SMALL, small) });
+  const menus = (site.nav || []).map(m => ({ label: m.label, href: m.href || m.items[0].href }));   // a menu that opens can't here: it goes to its first page
+  const room = l => Math.max(Math.ceil((size(l) * 9.4 + 24) / WIDE.w * 100), Math.ceil((size(l) * 6.1 + 7) / SMALL.w * 100));
+  const medal = site.cite ? 19 : 0, wanted = menus.reduce((t, m) => t + room(m.label), 0), own = 100 - medal - wanted < 40;
+  if (wanted > 100) stop('The README’s masthead has no room for so many menus. Put some of them together in one, with items.');
+  const nav = menus.map((m, i) => piece(`menu-${i + 1}`, m.label, m.href, room(m.label),
+    w => words(m.label, w / 2, 45, 16, '#cfdef4', ' text-anchor="middle"'), w => words(m.label, w / 2, 33, 10.5, '#cfdef4', ' text-anchor="middle"')));
+  const brand = (x, logo, top, name, line) => w => `${inside(mark, x, top, logo)}<text x="${x + logo + 9}" y="${site.tagline ? name[1] : name[1] + name[0] / 4}" font-family="${SERIF}" font-size="${fit(site.name, name[0], .56, w - x - logo - 14)}" fill="#ffffff">${esc(site.name)}</text>${site.tagline ? `<text x="${x + logo + 10}" y="${line[1]}" font-family="${SANS}" font-size="${fit(site.tagline, line[0], .55, w - x - logo - 14)}" font-weight="600" fill="#a5c2e4">${esc(site.tagline)}</text>` : ''}`;
+  const first = [piece('name', site.name + (site.tagline ? ': ' + site.tagline : ''), '@', 100 - medal - (own ? 0 : wanted), brand(20, 50, 14, [24, 36], [14.7, 57]), brand(8, 30, 13, [17, 27], [9.5, 41])),
+    ...(own ? [] : nav),
+    ...(medal ? [piece('cite', 'How to cite', site.cite.page, medal,
+      () => `<rect width="1" height="78" fill="#ffffff" fill-opacity=".2"/>${inside(cite, 18, 21, 36)}${words('How to cite', 63, 45, 16, '#cfdef4')}`,
+      w => `<rect width="1" height="56" fill="#ffffff" fill-opacity=".2"/>${inside(cite, w / 2 - 13, 7, 26)}${words('How to cite', w / 2, 46, 9.5, '#cfdef4', ' text-anchor="middle"')}`)] : [])];
+  if (!own) return [first];
+  return [first, [...nav, ...(wanted < 100 ? [piece('rest', '', '', 100 - wanted, () => '', () => '')] : [])]];
 }
 /** A button as a picture. The first is filled with the site's gold, and the others with its navy. */
 export function buttonPicture(label, first, c) {
-  const w = Math.round(64 + [...label].length * 13.8);
+  const w = Math.round(64 + size(label) * 13.8);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="64" viewBox="0 0 ${w} 64"><rect x="2" y="2" width="${w - 4}" height="60" rx="12" fill="${first ? c.gold : c.navy}" stroke="${c.gold}" stroke-width="3"/><text x="${w / 2}" y="41" text-anchor="middle" font-family="${SANS}" font-size="25" font-weight="700" fill="${first ? c.navy : '#ffffff'}">${esc(label)}</text></svg>\n`;
 }
 
-/** The README and its pictures, as { path: text }. `old` is the README there is now ('' for none). */
-export function readme(site, old, mark, c) {
-  const r = site.readme, folder = r.folder || 'site/readme/', out = {};
-  if (!/^https:\/\/\S+\/$/.test(r.url || '')) stop('readme.url is the site’s own address, which starts with https:// and ends with /.');
-  if (!r.buttons?.length || r.buttons.length > 4) stop('readme.buttons needs one to four buttons, the docs first.');
+/** The README and its pictures, as { path: text }. `old` is the README there is now ('' for none), `art` the logo and the
+ *  How to cite mark, `c` the colors, and `home` the site's address, which CITATION.cff has. */
+export function readme(site, old, art, c, home = '') {
+  const r = site.readme, url = r.url || home, folder = r.folder || 'site/readme/', out = {};
+  if (!/^https:\/\/\S+\/$/.test(url)) stop('The README needs the site’s own address, which starts with https:// and ends with /. Put it in CITATION.cff, as url, or in readme.url.');
   if (!String(r.tldr || '').trim()) stop('readme.tldr is missing: a few sentences that say what the project is for.');
-  for (const l of [...r.buttons, ...(r.links || [])]) if (!l.label?.trim() || !l.href?.trim()) stop('Each of readme’s buttons and links needs a label and an address.');
-  const to = href => esc(OUT.test(href) ? href : r.url + href.replace(/^@/, ''));
+  const pages = (site.nav || []).flatMap(m => m.items || [m]), buttons = r.buttons || [...pages.slice(0, 3), { href: '@', label: 'See the website' }];
+  if (!buttons.length || buttons.length > 4) stop('readme.buttons has one to four buttons. Leave it out to have them made from your menus.');
+  for (const l of buttons) if (!l.label?.trim() || !l.href?.trim()) stop('Each of readme.buttons needs a label and an href.');
+  if (r.banner && (!r.banner.src || !r.banner.alt?.trim())) stop('readme.banner needs src, and alt: what it shows, in words.');
+  const to = href => esc(OUT.test(href) ? href : url + href.replace(/^@/, ''));
+  const picture = p => {
+    const wide = `${folder}masthead-${p.file}.svg`, small = `${folder}masthead-${p.file}-small.svg`;
+    out[wide] = p.wide; out[small] = p.small;
+    const img = `<picture><source media="(max-width: 640px)" srcset="${esc(small)}"><img src="${esc(wide)}" width="${p.percent}%" align="top" alt="${esc(p.label)}"></picture>`;
+    return p.href ? `<a href="${to(p.href)}">${img}</a>` : img;
+  };
   const button = (b, i) => {
     const file = `${folder}button-${i + 1}.svg`;
     out[file] = buttonPicture(b.label, !i, c);
     return `  <a href="${to(b.href)}"><img src="${esc(file)}" height="56" alt="${esc(b.label)}"></a>`;
   };
-  if (!r.banner) out[folder + 'masthead.svg'] = mastheadPicture(site, mark, c);
-  const top = r.banner || { src: folder + 'masthead.svg', alt: site.name + (site.tagline ? ': ' + site.tagline : '') };
-  if (!top.src || !top.alt?.trim()) stop('readme.banner needs src, and alt: what it shows, in words.');
-  const words = `${START}
-<h1><a href="${esc(r.url)}"><img src="${esc(top.src)}" width="100%" alt="${esc(top.alt)}"></a></h1>
-
+  // No space between the pictures of a row, or they come apart.
+  const top = `${START}
+<p>${mastheadPictures(site, art, c).map(row => row.map(picture).join('')).join('<br>')}</p>
+${r.banner ? `\n<p><a href="${esc(url)}"><img src="${esc(r.banner.src)}" width="100%" alt="${esc(r.banner.alt)}"></a></p>\n` : ''}
 <p align="center">
-${r.buttons.map(button).join('\n')}
+${buttons.map(button).join('\n')}
 </p>
-${r.links?.length ? `\n<p align="center">${r.links.map(l => `<a href="${to(l.href)}">${esc(l.label)}</a>`).join(' · ')}</p>\n` : ''}
+
 ## TL;DR
 
 ${r.tldr.trim()}
 
 ${END}`;
-  const heads = [...old.matchAll(HEAD)], tails = [...old.matchAll(TAIL)];
-  if (!heads.length && !tails.length) out['README.md'] = words + '\n' + (old.trim() ? '\n' + old : '');   // the first time: all there was is kept, below
-  else if (heads.length === 1 && tails.length === 1 && heads[0].index < tails[0].index) out['README.md'] = old.slice(0, heads[0].index) + words + old.slice(tails[0].index + tails[0][0].length);
-  else stop('README.md should have one masthead:top line, and one masthead:end line after it. Put back the one that is gone, or take out both to start again.');
+  const foot = `${FOOT}
+<hr>
+<p align="center">${footerLinks(site).map(l => `<a href="${to(l.href)}"><b>${esc(l.label)}</b></a>`).join(' · ')}</p>
+${FOOT_END}`;
+  const found = MARKS.map(m => [...old.matchAll(m)]), count = found.map(f => f.length).join('');
+  if (count === '0000') out['README.md'] = `${top}\n${old.trim() ? '\n' + old.trimEnd() + '\n' : ''}\n${foot}\n`;   // the first time: all there was is kept, between them
+  else if (count === '1111' && found.every((f, i) => !i || found[i - 1][0].index < f[0].index)) {
+    const [[a], [b], [d], [e]] = found;
+    out['README.md'] = old.slice(0, a.index) + top + old.slice(b.index + b[0].length, d.index) + foot + old.slice(e.index + e[0].length);
+  } else stop('README.md should have four masthead lines, one of each and in order: top, end, foot, and foot-end. Put back the one that is gone, or take them all out to start again.');
   return out;
 }
