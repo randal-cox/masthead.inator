@@ -53,6 +53,12 @@ projects: [
 A name in quotes is another project in the list, and its part of the page says who else here uses it. One that isn't in the
 list is written out, with its own `uses` if it has any. The builder stops at a name it can't find, or a circle.
 
+Each project with a `logo` has it in the tree too, those in `usedBy` and in `uses` included.
+
+**What to list.** What goes out with yours, and the tools that someone needs to make or change it, such as Node.js. Give a tool
+`ships: false`: the tree says “Not in your copy”, and its license isn't added up. Leave out what
+everyone has, such as a browser, an editor, or Git. “We use nothing” is almost never true, so say what you mean by it.
+
 ## What every site should have
 
 The builder checks [the footer](#the-footer). It can't check the rest for you, but every site that uses the kit should have
@@ -149,6 +155,7 @@ The page isn't written until everything is decided. You are asked about:
 - a license the kit doesn't know, or one whose words were changed, even by one word;
 - anything else in a license file that reads like a condition;
 - a project whose file doesn't match what the config says;
+- something a project uses in its turn, when no license file here has its license;
 - two licenses that don't go together in one work, and one that can reach your whole work.
 
 Read the words, decide, and write your answer. The report gives you the line to paste:

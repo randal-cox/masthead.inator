@@ -62,12 +62,13 @@ ${site.license.say ? `      <p class="lede">${site.license.say}</p>\n` : ''}${su
 // The family tree, from the one list in `uses`: who uses this project, and what it uses, and what those use in turn.
 // `uses` in a project names another in the list, or is a project of its own, { name, href, license, note, uses }.
 const idOf = name => 'use-' + name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const icon = src => (src ? `<img src="@${esc(src)}" alt="" width="24" height="24"> ` : '');   // the name beside it says what it is
 const logo = u => (u.logo ? `        <img class="logo" src="@${esc(u.logo)}" alt="" width="88" height="64">\n` : '');
 export function familyTree(site) {
-  const mine = site.uses.projects || [], users = site.uses.usedBy || [];
+  const mine = site.uses.projects || [], users = (site.uses.usedBy || []).filter(u => u.name !== site.name);
   if (!mine.length && !users.length) return '';
   const listed = name => mine.find(u => u.name === name);
-  const entry = (u, pad, href) => `${pad}<li><a href="${esc(href)}">${esc(u.name)}</a>${u.license ? ` <small>${esc(u.license)}</small>` : ''}${u.note && !listed(u.name) ? ` <small>${u.note}</small>` : ''}`;
+  const entry = (u, pad, href) => `${pad}<li>${icon(u.logo)}<a href="${esc(href)}">${esc(u.name)}</a>${u.license ? ` <small>${esc(u.license)}</small>` : ''}${u.ships === false ? ' <small>Not in your copy</small>' : ''}${u.note && !listed(u.name) ? ` <small>${u.note}</small>` : ''}`;
   const branch = (u, pad, from) => {
     const inner = (u.uses || []).map(x => {
       const p = typeof x === 'string' ? listed(x) : x;
@@ -83,7 +84,7 @@ export function familyTree(site) {
 ${users.length ? `        <h3 id="family-up">Projects that use it</h3>
         <ul class="up" aria-labelledby="family-up">
 ${users.map(u => entry(u, '          ', '#' + idOf('by ' + u.name)) + '</li>').join('\n')}
-        </ul>\n` : ''}        <p class="self"><strong>${esc(site.name)}</strong></p>
+        </ul>\n` : ''}        <p class="self">${icon(site.mark)}<strong>${esc(site.name)}</strong></p>
 ${mine.length ? `        <h3 id="family-down">Projects it uses</h3>
         <ul class="down" aria-labelledby="family-down">
 ${mine.map(u => branch(u, '          ', [u.name])).join('\n')}

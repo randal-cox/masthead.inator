@@ -162,6 +162,14 @@ export function addUp(site, read) {
     }
     if (!p.self) for (const id of choice ? [p.chosen] : names) if (!here.has(id) && !asks.some(a => a.id.startsWith(p.name + ': '))) ask(`${p.name}: license`, `The config says ${p.name} is ${id}, and its license file doesn’t.`, 'Correct its license, or its text.');
   }
+  // What a project uses in turn goes out with it, and its license is only what the config says until a file here has it.
+  const within = (p, top) => { for (const u of (p.uses || []).filter(u => typeof u === 'object' && u.ships !== false)) {
+    const id = `${u.name}, in ${top}`, { names, choice } = named(u.license), want = choice && names.includes(u.chosen) ? [u.chosen] : names;
+    const gone = want.filter(n => !parts.some(x => x.id === n));
+    if ((!want.length || gone.length) && !answer(id)) ask(id, want.length ? `${top} uses ${u.name}, which is ${u.license}, and no license file here has ${list(gone)}.` : `${top} uses ${u.name}, and the config doesn’t say its license.`, `Add its license file to ${top}’s more, give it ships: false if it doesn’t go out with yours, or say why it doesn’t count.`);
+    within(u, top);
+  } };
+  for (const p of projects) if (p.ships && !p.self) within(p, p.name);
   const has = id => parts.some(p => p.id === id), who = id => list([...new Set(parts.filter(p => p.id === id).map(p => p.who))]);
   for (const [[a, b], source] of CLASHES) if (has(a) && has(b) && !answer(`${a} with ${b}`)) ask(`${a} with ${b}`, `${a} (${who(a)}) and ${b} (${who(b)}) don’t go together in one work: ${source}`, 'Take one of them out, or say why they aren’t one work here.');
   const own = new Set(parts.filter(p => p.who === site.name).map(p => p.id));

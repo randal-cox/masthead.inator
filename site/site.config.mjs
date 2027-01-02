@@ -7,7 +7,13 @@ export default {
   cite: { page: 'site/cite.html' },
   footer: { whatsNew: 'CHANGELOG.html', milestones: 'milestones/', github: REPO, reportProblem: REPO + '/issues' },
   license: { page: 'site/license.html', text: 'LICENSE', sums: true, say: 'Use it for anything, in a commercial product too. Keep this notice with your copy.' },
-  uses: { page: 'site/built-with.html', say: 'Nothing but itself: no packages, and no fonts or scripts from anywhere else. Node.js runs the builder on your own computer, and nothing of it is in your site.',
+  uses: { page: 'site/built-with.html', say: 'No packages, just two tools.',
+    projects: [
+      { name: 'Node.js', href: 'https://nodejs.org/', by: 'The OpenJS Foundation and Node.js contributors', version: 'Version 22 or newer', license: 'MIT', ships: false,
+        what: 'Runs the builder and the tests, on your own computer.', note: 'Its license file also lists the projects inside it, each with its own license.' },
+      { name: 'Jekyll', href: 'https://jekyllrb.com/', by: 'Tom Preston-Werner and Jekyll contributors', version: 'The version GitHub Pages runs', license: 'MIT', ships: false,
+        what: 'Turns this site’s Markdown, such as the guide, into pages. Yours needs it only if you do the same.' }
+    ],
     usedBy: [
       { name: 'Draft.inator', href: 'https://randal-cox.github.io/draft.inator/', logo: 'site/logos/draft.svg', what: 'An editor for articles with citations, figures, and footnotes.' },
       { name: 'Cite.inator', href: 'https://randal-cox.github.io/cite.inator/', logo: 'site/logos/cite.svg', what: 'Citations in an article, from a DOI to the finished reference. It makes its own pages, and takes only the masthead and footer.' },
