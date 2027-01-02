@@ -137,3 +137,14 @@ test('the table of licenses is whole: each row it has is one there is, with what
   }
   for (const [pair, source] of CLASHES) { for (const id of pair) assert.ok(LICENSES[id]); assert.match(source, /^https:/); }
 });
+
+test('what a shipped project uses in its turn is asked about, until a license file here has its license', () => {
+  const MIT = fs.readFileSync(new URL('../LICENSE', import.meta.url), 'utf8'), asks = (uses, more = {}, decided = []) => addUp(site([{ name: 'Ink', license: 'MIT', text: 'LICENSE', ships: true, uses, ...more }], decided), () => MIT).asks.map(a => a.id);
+  assert.deepEqual(asks([{ name: 'Soot', license: 'MIT' }]), []);
+  assert.deepEqual(asks([{ name: 'Soot', license: 'ISC' }]), ['Soot, in Ink']);
+  assert.deepEqual(asks([{ name: 'Soot' }]), ['Soot, in Ink']);
+  assert.deepEqual(asks([{ name: 'Soot', license: 'MIT', uses: [{ name: 'Wood', license: 'Zlib' }] }]), ['Wood, in Ink'], 'however deep');
+  assert.deepEqual(asks([{ name: 'Soot', license: 'ISC', ships: false }]), []);
+  assert.deepEqual(asks([{ name: 'Soot', license: 'ISC' }], { ships: false }), []);
+  assert.deepEqual(asks([{ name: 'Soot', license: 'ISC' }], {}, [{ about: 'Soot, in Ink', why: 'It is left out of the build.' }]), []);
+});

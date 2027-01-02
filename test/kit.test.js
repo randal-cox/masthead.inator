@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build, checkSite, readCitation, citations } from '../kit/build.mjs';
-import { masthead, footer, rooted } from '../kit/pages.mjs';
+import { masthead, footer, rooted, usesBody, familyTree } from '../kit/pages.mjs';
 import { STARTS, readNav, contrast, files } from '../try/settings.mjs';
 
 const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,4 +77,30 @@ test('application header omits citation and empty navigation, with a configurabl
  const html=masthead({name:'Atlas',tagline:'A local workspace',mark:'mark.svg',home:'#main',nav:[],cite:false});
  assert.doesNotMatch(html,/<nav|How to cite/);assert.match(html,/class="brand" href="#main"/);
  const nav=masthead({name:'Atlas',mark:'mark.svg',nav:[{href:'#one',label:'One'}],navLabel:'Workspace',cite:false});assert.match(nav,/aria-label="Workspace"/);assert.match(nav,/href="#one"/);
+});
+
+test('the family tree has the logos there are, and says which projects only help make it', () => {
+  const tree = familyTree({ name: 'Atlas', mark: 'mark.svg', uses: { usedBy: [{ name: 'Globe', href: 'g', logo: 'globe.svg' }, { name: 'Plain', href: 'p' }, { name: 'Atlas', href: 'a', logo: 'self.svg' }],
+    projects: [{ name: 'Ink', href: 'i', ships: true, uses: [{ name: 'Soot', href: 's', logo: 'soot.svg' }] }, { name: 'Press', href: 'r', ships: false }] } });
+  for (const f of ['mark', 'globe', 'soot']) assert.match(tree, new RegExp(`<img src="@${f}\\.svg" alt="" width="24" height="24">`));
+  assert.equal(tree.match(/<img/g).length, 3);
+  assert.equal(tree.match(/Not in your copy/g).length, 1);
+  assert.match(tree, /Press<\/a> <small>Not in your copy/);
+});
+
+test('the family tree: who uses it, what it uses, and what those use, from one list', () => {
+  const site = { name: 'Atlas', uses: { say: '', usedBy: [{ name: 'Globe', href: 'https://example.org/g', what: '' }], projects: [
+    { name: 'Ink', href: 'https://example.org/i', by: 'A', version: '1', license: 'MIT', what: '', uses: ['Water', { name: 'Soot', href: 'https://example.org/s', license: 'ISC', note: 'Messy.' }] },
+    { name: 'Water', href: 'https://example.org/w', by: 'B', version: '1', license: 'BSD', what: '', note: 'Keep it clean.' }] } };
+  const tree = familyTree(site), page = usesBody(site, () => '');
+  assert.match(tree, /Globe[^]*class="self"><strong>Atlas[^]*Ink[^]*aria-label="What Ink uses"[^]*href="#use-water">Water[^]*Soot<\/a> <small>ISC<\/small> <small>Messy/);
+  for (const [, id] of tree.matchAll(/href="#([^"]+)"/g)) assert.equal(page.split(`id="${id}"`).length, 2, id);   // each goes to one place
+  assert.equal(tree.match(/<ul/g).length, tree.match(/<\/ul>/g).length);
+  assert.equal(tree.match(/<li/g).length, tree.match(/<\/li>/g).length);
+  assert.match(page, /Keep it clean[^]*Used here by <a href="#use-ink">Ink<\/a> too/);
+  assert.equal(familyTree({ name: 'Alone', uses: { say: '' } }), '');
+  site.uses.projects[1].uses = ['Ink'];
+  assert.throws(() => familyTree(site), /in a circle: Ink uses Water uses Ink/);
+  site.uses.projects[1].uses = ['Wine'];
+  assert.throws(() => familyTree(site), /Water uses Wine, which is not in uses\.projects/);
 });

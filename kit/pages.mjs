@@ -59,21 +59,54 @@ export const licenseBody = (site, text, read, sums = '') => `    <div class="wra
 ${site.license.say ? `      <p class="lede">${site.license.say}</p>\n` : ''}${sums}${site.license.summary ? read('site/pages/' + site.license.summary).trimEnd() + '\n' : ''}      <h2 id="full">The license in full</h2>
       ${plainText('License', text)}
     </div>`;
+// The family tree, from the one list in `uses`: who uses this project, and what it uses, and what those use in turn.
+// `uses` in a project names another in the list, or is a project of its own, { name, href, license, note, uses }.
+const idOf = name => 'use-' + name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const icon = src => (src ? `<img src="@${esc(src)}" alt="" width="24" height="24"> ` : '');   // the name beside it says what it is
+const logo = u => (u.logo ? `        <img class="logo" src="@${esc(u.logo)}" alt="" width="88" height="64">\n` : '');
+export function familyTree(site) {
+  const mine = site.uses.projects || [], users = (site.uses.usedBy || []).filter(u => u.name !== site.name);
+  if (!mine.length && !users.length) return '';
+  const listed = name => mine.find(u => u.name === name);
+  const entry = (u, pad, href) => `${pad}<li>${icon(u.logo)}<a href="${esc(href)}">${esc(u.name)}</a>${u.license ? ` <small>${esc(u.license)}</small>` : ''}${u.ships === false ? ' <small>Not in your copy</small>' : ''}${u.note && !listed(u.name) ? ` <small>${u.note}</small>` : ''}`;
+  const branch = (u, pad, from) => {
+    const inner = (u.uses || []).map(x => {
+      const p = typeof x === 'string' ? listed(x) : x;
+      if (!p) throw new Error(`${u.name} uses ${x}, which is not in uses.projects: add it there, or write { name, href, license }.`);
+      if (from.includes(p.name)) throw new Error(`The family tree goes round in a circle: ${[...from, p.name].join(' uses ')}.`);
+      // One that is in the list is opened there, once, and only named here.
+      return typeof x === 'string' ? (branch(p, '', [...from, p.name]), entry(p, pad + '    ', '#' + idOf(p.name)) + '</li>') : branch(p, pad + '    ', [...from, p.name]);
+    });
+    return entry(u, pad, listed(u.name) ? '#' + idOf(u.name) : u.href) + (inner.length ? `\n${pad}  <ul aria-label="What ${esc(u.name)} uses">\n${inner.join('\n')}\n${pad}  </ul>\n${pad}</li>` : '</li>');
+  };
+  return `      <section class="family" aria-labelledby="family">
+        <h2 id="family">The family tree</h2>
+${users.length ? `        <h3 id="family-up">Projects that use it</h3>
+        <ul class="up" aria-labelledby="family-up">
+${users.map(u => entry(u, '          ', '#' + idOf('by ' + u.name)) + '</li>').join('\n')}
+        </ul>\n` : ''}        <p class="self">${icon(site.mark)}<strong>${esc(site.name)}</strong></p>
+${mine.length ? `        <h3 id="family-down">Projects it uses</h3>
+        <ul class="down" aria-labelledby="family-down">
+${mine.map(u => branch(u, '          ', [u.name])).join('\n')}
+        </ul>\n` : ''}      </section>\n`;
+}
 // The projects this one is built with, each with who made it, what it does here, and its license in full.
 export const usesBody = (site, read) => `    <div class="wrap top narrow">
       <h1>Built with</h1>
       <p class="lede">${site.uses.say}</p>
-${site.uses.notices ? `      <p><a href="@${site.uses.notices}">Every notice in one file</a>, to put in your own app.</p>\n` : ''}${(site.uses.projects || []).map(u => `      <section class="use${u.logo ? ' has-logo' : ''}">
-${u.logo ? `        <img class="logo" src="@${esc(u.logo)}" alt="" width="88" height="64">\n` : ''}        <h2><a href="${esc(u.href)}">${esc(u.name)}</a></h2>
+${site.uses.notices ? `      <p><a href="@${site.uses.notices}">Every notice in one file</a>, to put in your own app.</p>\n` : ''}${familyTree(site)}${(site.uses.projects || []).map(u => {
+  const by = (site.uses.projects || []).filter(p => (p.uses || []).includes(u.name)).map(p => `<a href="#${idOf(p.name)}">${esc(p.name)}</a>`);
+  return `      <section class="use${u.logo ? ' has-logo' : ''}">
+${logo(u)}        <h2 id="${idOf(u.name)}"><a href="${esc(u.href)}">${esc(u.name)}</a></h2>
         <p>${u.what}</p>
         <p class="small">${esc(u.by)}. ${esc(u.version)}. ${esc(u.license)} license.</p>
-${[[`The ${u.name} license`, u.text], ...(u.more || [])].filter(([, f]) => f).map(([t, f]) => `        <details><summary>${esc(t)}</summary>${plainText(t, read(f))}</details>`).join('\n')}
-      </section>`).join('\n')}
+${u.note ? `        <p class="small">${u.note}</p>\n` : ''}${by.length ? `        <p class="small">Used here by ${by.length > 2 ? by.slice(0, -1).join(', ') + ', and ' + by.at(-1) : by.join(' and ')} too.</p>\n` : ''}${[[`The ${u.name} license`, u.text], ...(u.more || [])].filter(([, f]) => f).map(([t, f]) => `        <details><summary>${esc(t)}</summary>${plainText(t, read(f))}</details>`).join('\n')}
+      </section>`; }).join('\n')}
 ${site.uses.usedBy ? `      <h2 id="used-by">Used by</h2>
 ${site.uses.usedBy.map(u => `      <section class="use${u.logo ? ' has-logo' : ''}">
-${u.logo ? `        <img class="logo" src="@${esc(u.logo)}" alt="" width="88" height="64">\n` : ''}        <h3><a href="${esc(u.href)}">${esc(u.name)}</a></h3>
+${logo(u)}        <h3 id="${idOf('by ' + u.name)}"><a href="${esc(u.href)}">${esc(u.name)}</a></h3>
         <p>${u.what}</p>
-      </section>`).join('\n')}\n` : ''}    </div>`;
+${u.license ? `        <p class="small">${esc(u.license)} license.</p>\n` : ''}      </section>`).join('\n')}\n` : ''}    </div>`;
 
 const link = (l, extra = '') => `<a${extra} href="${OUT.test(l.href) ? l.href : '@' + l.href}">${l.html || esc(l.label)}</a>`;
 /** The masthead alone, for a page the project makes itself; so with footer(). rooted() writes their addresses. */
