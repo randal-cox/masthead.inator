@@ -3,12 +3,14 @@
 // Markdown documents. No packages: Node alone.
 //   node site/kit/build.mjs            writes them
 //   node site/kit/build.mjs --check    says which are out of date, and fails if any is
+//   node site/kit/build.mjs --licenses says what the licenses add up to, and what there is to decide
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { OUT, readCitation, citeBody, notices, licenseBody, usesBody, shell, rooted } from './pages.mjs';
 import { footerError, readFooter } from './footer.mjs';
+import { licenseSums, report } from './licenses.mjs';
 import { colors, readme } from './readme.mjs';
 
 export { esc, readCitation, citations } from './pages.mjs';
@@ -44,7 +46,7 @@ export async function build(root) {
   const out = {}, put = (file, page) => { out[file] = rooted(shell(site, page), '../'.repeat(file.split('/').length - 1)); };
   for (const p of site.pages) put(p.path, { ...p, title: p.home ? p.title : `${p.title} · ${site.name}`, body: (typeof p.body === 'function' ? p.body() : read('site/pages/' + p.body)).trimEnd() });
   if (site.cite) put(site.cite.page, { title: `How to cite · ${site.name}`, description: `How to cite ${c.title}, in APA, Chicago, MLA, and BibTeX.`, body: citeBody(site, c) });
-  if (site.license) put(site.license.page, { title: `License · ${site.name}`, description: `The license of ${site.name}.`, body: licenseBody(site, read(site.license.text), read) });
+  if (site.license) put(site.license.page, { title: `License · ${site.name}`, description: `The license of ${site.name}.`, body: licenseBody(site, read(site.license.text), read, site.license.sums ? licenseSums(site, read) : '') });
   if (site.uses) put(site.uses.page, { title: `Built with · ${site.name}`, description: `The projects ${site.name} is built with, and their licenses.`, body: usesBody(site, read) });
   if (site.uses?.notices) out[site.uses.notices] = notices(site, read);
   if (site.docs) out['_layouts/default.html'] = rooted(shell(site, { kind: 'docs', csp: false,
@@ -97,7 +99,8 @@ function rootOf(dir) {
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = rootOf(path.dirname(fileURLToPath(import.meta.url))), say = w => { w.forEach(x => console.error(x)); process.exitCode = w.length ? 1 : 0; };
-  if (process.argv.includes('--check')) say(await checkSite(root)); else {
+  if (process.argv.includes('--licenses')) console.log(report((await import(pathToFileURL(path.join(root, 'site/site.config.mjs')).href)).default, f => fs.readFileSync(path.join(root, f), 'utf8')));
+  else if (process.argv.includes('--check')) say(await checkSite(root)); else {
     let pages = {};
     try { pages = await build(root); } catch (e) { if (!e.wrong) throw e; say(e.wrong); }
     for (const [f, html] of Object.entries(pages)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), html); console.log(f); }

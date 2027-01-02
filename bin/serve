@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# Look at a pull request, or a branch, on your own computer. From draft.inator's serve recipe (docs/serve-recipe.md there).
+#
+#   ./bin/serve                                      the branch you're on
+#   ./bin/serve feature/family-tree                  fetch that branch, switch to it, and open its front page
+#   ./bin/serve feature/family-tree /kit/            ...and open that page
+#   ./bin/serve 135                                  pull request #135, even after it was merged and its branch deleted,
+#                                                    opening the page its description names ("Try page: /try/")
+#                                                    and printing what it says to look for (its "## Try it" bullets)
+#
+# A merged pull request's branch is deleted on GitHub. Asked for such a branch, this says so and shows main, which has
+# its changes; to see the pull request as it was, give its number instead.
+#
+# It fetches from GitHub, switches to the branch (and brings it up to date), serves the repository at
+# http://localhost:4340/ the way GitHub Pages does, and opens the page in your default browser (Mac, Linux, or
+# Windows with Git Bash or WSL). There is nothing to build: the pages are in the repository. Press Ctrl+C to
+# stop; it then switches back to the branch you started on.
+#
+# Only for branches in this repository. A pull request from someone's fork is their code, so it is refused.
+#
+# One runs at a time for a folder: a new one stops the one still running in another window, and takes its place. If some
+# other program has port 4340, the next free port is used, and it says so.
+# PORT=4341 ./bin/serve ...   uses that port, and no other.
+# ./bin/serve -v ...            (or --verbose) also prints each step: fetching, setup, the folder served, and the
+#                               branch it goes back to. Without it, it prints only the pull request or branch, what to
+#                               look for, the address, and any problem.
+set -euo pipefail
+
+# Switching branches can remove these very scripts (a branch made before they existed has no bin/), so run from
+# a copy outside the repository, and remember where the repository is.
+if [[ -z "${MASTHEAD_SERVE_COPY:-}" ]]; then
+  repo="$(cd "$(dirname "$0")/.." && pwd)"
+  copy="$(mktemp -d)"
+  cp "$repo/bin/serve" "$repo/bin/setup" "$repo/scripts/serve.mjs" "$copy/"   # this version of each, whatever the branch has
+  MASTHEAD_SERVE_COPY="$copy" MASTHEAD_ROOT="$repo" exec bash "$copy/serve" "$@"
+fi
+say() { printf '\033[1m%s\033[0m\n' "$*"; }    # problems and warnings: always printed
+# -v or --verbose, anywhere among the arguments: also print each step (info).
+args=(); verbose="${MASTHEAD_VERBOSE:-}"
+for a in "$@"; do case "$a" in -v|--verbose) verbose=1;; *) args+=("$a");; esac; done
+set -- ${args[@]+"${args[@]}"}
+export MASTHEAD_VERBOSE="$verbose"
+info() { [[ -z "$verbose" ]] || say "$@"; }
+
+# The port, before anything is switched: this stops a bin/serve still running for this folder (and waits while it goes
+# back to its own branch), and when no port can be used it ends here, with the branch as it was. 
+if command -v node >/dev/null; then   # without Node, bin/setup says what to do, below
+  if ! port="$(MASTHEAD_ROOT="$MASTHEAD_ROOT" node "$MASTHEAD_SERVE_COPY/serve.mjs" --pick ${PORT:+"$PORT"})"; then rm -rf "$MASTHEAD_SERVE_COPY"; exit 1; fi
+fi
+
+# When it stops (Ctrl+C, or an error), go back to the branch you started on, so bin/ is there again.
+start="$(git -C "$MASTHEAD_ROOT" branch --show-current)"
+finish() {
+  if [[ -n "${server:-}" ]]; then kill "$server" 2>/dev/null || true; fi   # it may have ended already
+  if [[ -n "$start" && "$(git branch --show-current)" != "$start" && -z "$(git status --porcelain --untracked-files=no)" ]]; then
+    git switch --quiet "$start" && info "Back on $start."
+  fi
+  rm -rf "$MASTHEAD_SERVE_COPY"
+}
+trap finish EXIT
+trap 'exit 130' INT TERM
+cd "$MASTHEAD_ROOT"
+
+branch="${1:-}"
+page="${2:-}"
+# With a pull request number, read its description once from GitHub (public repository, so no sign-in is needed; if
+# GitHub can't be reached, it says so, the front page opens, and there are no notes).
+pr_json() {
+  command -v curl >/dev/null || return 0
+  curl -fsSL --max-time 8 -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/randal-cox/masthead.inator/pulls/$1" 2>/dev/null || true
+}
+# Whether its branch is in this repository or in a fork (a fork deleted since counts as one).
+pr_from() {
+  node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const p=JSON.parse(s);process.stdout.write(p.head.repo&&p.head.repo.full_name===p.base.repo.full_name?"here":"fork")}catch(e){}})' 2>/dev/null || true
+}
+# Its title, and the page its description names on a line "Try page: /try/".
+pr_title() {
+  node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write((JSON.parse(s).title||"").replace(/`/g,""))}catch(e){}})' 2>/dev/null || true
+}
+pr_page() {
+  node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const m=(JSON.parse(s).body||"").match(/^\s*\**Try page:?\**:?\s*`?(\/[^\s`]*|[\w-]+\/[^\s`]*)`?/mi);if(m)process.stdout.write(m[1].replace(/^(?!\/)/,"/"))}catch(e){}})' 2>/dev/null || true
+}
+# What it says to look for: the bullets under "## Try it" (or "## What to look for"), numbered 1., 2., …, wrapped to
+# the terminal, with Markdown emphasis, backticks, and link addresses taken out. Text to paste (a long code span, or one
+# with a brace in it) goes on a line of its own, from the first column and never wrapped, so a copy of it is exactly that
+# text; a shorter code span is never broken across lines. Printed just before the server starts.
+pr_notes() {
+  COLUMNS="$cols" PR="$1" node -e '
+let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
+  let pr;try{pr=JSON.parse(s)}catch(e){return}
+  const n=process.env.PR, width=Math.max(40,Math.min(Number(process.env.COLUMNS)||80,100));
+  const plain=t=>t.replace(/`([^`]*)`/g,"$1").replace(/\*\*([^*]+)\*\*/g,"$1").replace(/__([^_]+)__/g,"$1")
+    .replace(/(^|[\s(])[*_]([^*_\s][^*_]*?)[*_](?=[\s).,;:!?]|$)/g,"$1$2").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1");
+  // Code spans are set aside while the words around them are cleaned and wrapped: a long one as a word of its own
+  // (\x05 and its number), a short one with its spaces and Markdown characters hidden.
+  const hidden=" *_[]`", hide=c=>c.replace(/[ *_[\]]/g,x=>String.fromCharCode(14+hidden.indexOf(x)));
+  const show=l=>l.replace(/[\x0e-\x13]/g,x=>hidden[x.charCodeAt(0)-14]);
+  const wrap=(t,first,rest)=>{const out=[],keep=[];let line=first,empty=true;
+    t=plain(t.replace(/`([^`]+)`(\s*[.,;:](?=\s|$))?/g,(m,c,end,at)=>(c.length>40||(c.length>30&&/[{}]/.test(c)))&&(t[at-1]!=="("||c.length>width-20)?" \x05"+(keep.push(c)-1)+" ":hide(c)+(end||"")));
+    for(const w of t.split(/\s+/).filter(Boolean)){
+      if(w[0]==="\x05"){if(!empty||!out.length)out.push(line.trimEnd());out.push(keep[w.slice(1)]);line=rest;empty=true;continue}
+      if(!empty&&line.length+1+w.length>width){out.push(line);line=rest+w}else line+=(empty?"":" ")+w;empty=false}
+    if(!empty)out.push(line);return out.map(show).join("\n")};
+  const lines=(pr.body||"").replace(/\r/g,"").split("\n");
+  const at=lines.findIndex(l=>/^#{2,3}\s*(Try it|What to look for)\b/i.test(l));
+  const items=[];
+  if(at>=0)for(const l of lines.slice(at+1)){
+    if(/^#{1,3}\s/.test(l))break;
+    const m=l.match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/);
+    if(m)items.push(m[1]);else if(items.length&&/^\s{2,}\S/.test(l))items[items.length-1]+=" "+l.trim();
+  }
+  if(!items.length){process.stdout.write("#"+n+" does not list what to look for.\n");return}
+  process.stdout.write("\x1b[1mWhat to look for:\x1b[0m\n");
+  // Numbered, so a bullet can be named in chat ("3 looks wrong"); numbers right-aligned, and a wrapped line indented
+  // to the text, so 10. and later keep the same column as 1.
+  const w=String(items.length).length;
+  items.forEach((i,k)=>{const head="  "+String(k+1).padStart(w)+". ";process.stdout.write(wrap(i,head," ".repeat(head.length))+"\n")});
+})' 2>/dev/null || true
+}
+notes=""; title=""
+if [[ "${1:-}" =~ ^#?[0-9]+$ ]]; then
+  cols="$(tput cols 2>/dev/null || echo 80)"
+  json="$(pr_json "${1#\#}")"
+  if [[ -n "$json" ]]; then
+    if [[ "$(pr_from <<<"$json")" == fork ]]; then
+      say "Pull request #${1#\#} comes from someone's fork, so this doesn't run it. Read it on GitHub."
+      exit 1
+    fi
+    title="$(pr_title <<<"$json")"
+    if [[ -z "$page" ]]; then page="$(pr_page <<<"$json")"; if [[ -n "$page" ]]; then info "Opening the page pull request ${1#\#} names: $page"; fi; fi
+    notes="$(pr_notes "${1#\#}" <<<"$json")"
+  else
+    say "Couldn't read pull request #${1#\#}'s description from GitHub, so there's no list of what to look for."
+  fi
+fi
+page="${page:-/}"
+[[ "$page" == /* ]] || page="/$page"
+port="${port:-${PORT:-4340}}"
+
+if [[ -n "$branch" ]]; then
+  # Never switch away from unsaved work: git would carry it along, or refuse halfway.
+  if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+    say "You have changes that aren't committed:"
+    git status --short --untracked-files=no
+    say "Commit them, or put them aside with: git stash push -m \"before bin/serve\". Then run this again."
+    exit 1
+  fi
+  pr="${branch#\#}"
+  if [[ "$pr" =~ ^[0-9]+$ ]]; then
+    # A pull request by number: GitHub keeps refs/pull/N/head after the branch is deleted.
+    info "Fetching pull request #$pr from GitHub…"
+    if ! git fetch --quiet origin "pull/$pr/head:refs/remotes/origin/pr/$pr" 2>/dev/null; then
+      say "GitHub has no pull request #$pr in this repository."
+      exit 1
+    fi
+    git switch --quiet --detach "origin/pr/$pr"
+    branch=""
+  else
+    pr=""
+    info "Fetching $branch from GitHub…"
+    if ! git fetch --quiet origin "$branch" 2>/dev/null; then
+      say "$branch isn't on GitHub. Usually that means its pull request was merged and the branch deleted, so its"
+      say "changes are on main: showing main. To see the pull request as it was, run ./bin/serve <its number>."
+      git fetch --quiet origin main
+      branch="main"
+    fi
+  fi
+fi
+if [[ -n "$branch" ]]; then
+  if git show-ref --verify --quiet "refs/heads/$branch"; then
+    git switch --quiet "$branch"
+    if ! git merge --ff-only --quiet "origin/$branch" 2>/dev/null; then
+      say "Your copy of $branch has commits GitHub doesn't, so it wasn't updated. Showing it as it is."
+    fi
+  else
+    git switch --quiet --track "origin/$branch"
+  fi
+fi
+on="$(git branch --show-current || true)"
+info "Showing ${on:-pull request #${pr:-?}} at $(git log -1 --format='%h %s')"
+
+MASTHEAD_ROOT="$MASTHEAD_ROOT" bash "$MASTHEAD_SERVE_COPY/setup"
+
+# What's being shown: "#203 Title (595572f)" for a pull request, "branch: last commit (595572f)" otherwise.
+sha="$(git log -1 --format=%h)"
+if [[ -n "${pr:-}" ]]; then say "#$pr ${title:-$(git log -1 --format=%s)} ($sha)"
+else say "${on:-detached}: $(git log -1 --format=%s) ($sha)"; fi
+echo
+if [[ -n "$notes" ]]; then printf '%s\n\n' "$notes"; fi
+
+MASTHEAD_ROOT="$MASTHEAD_ROOT" MASTHEAD_PAGE="$page" MASTHEAD_OWNER="$$" node "$MASTHEAD_SERVE_COPY/serve.mjs" "$port" &
+server=$!
+wait "$server"

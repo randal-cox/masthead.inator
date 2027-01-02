@@ -6,7 +6,7 @@ export default {
   nav: [{ href: 'gallery/', label: 'Gallery' }, { href: 'try/', label: 'Try it' }, { href: 'kit/', label: 'Guide' }],
   cite: { page: 'site/cite.html' },
   footer: { whatsNew: 'CHANGELOG.html', milestones: 'milestones/', github: REPO, reportProblem: REPO + '/issues' },
-  license: { page: 'site/license.html', text: 'LICENSE', say: 'Use it for anything, in a commercial product too. Keep this notice with your copy.' },
+  license: { page: 'site/license.html', text: 'LICENSE', sums: true, say: 'Use it for anything, in a commercial product too. Keep this notice with your copy.' },
   uses: { page: 'site/built-with.html', say: 'Nothing but itself: no packages, and no fonts or scripts from anywhere else. Node.js runs the builder on your own computer, and nothing of it is in your site.',
     usedBy: [
       { name: 'Draft.inator', href: 'https://randal-cox.github.io/draft.inator/', logo: 'site/logos/draft.svg', what: 'An editor for articles with citations, figures, and footnotes.' },

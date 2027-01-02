@@ -16,5 +16,9 @@ and no guessing. Unknown or changed licenses, ambiguous alternatives and uncerta
 shipping boundaries need human decisions. Do not present inferred compatibility
 or a generated summary as legal advice.
 
+Every pull request description starts with a `## Try it` section, as in the template: a line `Try page: /kit/` naming the
+page that shows the change, then at most five short, numbered steps saying what to do and what should happen.
+`./bin/serve <number>` opens that page and prints the steps.
+
 Use the author's identity and ORCID from CITATION.cff. Product copy speaks to
 readers. Keep machine paths, mailboxes and private runtime data out of this repo.

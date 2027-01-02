@@ -53,9 +53,10 @@ export const notices = (site, read) => [[site.name, site.license.text], ...(site
   .map(([name, f]) => `${'='.repeat(78)}\n${name}\n${'='.repeat(78)}\n\n${read(f).trim()}\n`).join('\n');
 // A license, or another plain text, as it is in its file.
 const plainText = (label, text) => `<pre class="license" tabindex="0" aria-label="${esc(label)}">${esc(text.trim())}</pre>`;
-export const licenseBody = (site, text, read) => `    <div class="wrap top narrow">
+// `sums` is what the licenses add up to (licenses.mjs), where the config asks for it.
+export const licenseBody = (site, text, read, sums = '') => `    <div class="wrap top narrow">
       <h1>License</h1>
-${site.license.say ? `      <p class="lede">${site.license.say}</p>\n` : ''}${site.license.summary ? read('site/pages/' + site.license.summary).trimEnd() + '\n' : ''}      <h2 id="full">The license in full</h2>
+${site.license.say ? `      <p class="lede">${site.license.say}</p>\n` : ''}${sums}${site.license.summary ? read('site/pages/' + site.license.summary).trimEnd() + '\n' : ''}      <h2 id="full">The license in full</h2>
       ${plainText('License', text)}
     </div>`;
 // The projects this one is built with, each with who made it, what it does here, and its license in full.

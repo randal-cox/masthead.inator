@@ -5,6 +5,10 @@
 - **A README that gets people to the docs.** With `readme` in the config, the builder writes the top of `README.md`: the masthead
   and a few big buttons, as pictures, and a short TL;DR. Everything below it is left alone.
 
+- **What the licenses add up to.** With `sums` in `license`, the License page says what someone can do, what they owe, and which
+  license says so, worked out by rules from the license files. What the rules can't tell is asked, and the page waits for
+  the answer. `node site/kit/build.mjs --licenses` shows it all. Nothing changes for a site that doesn't ask for it.
+
 ## 0.0.3 · 2027-01-01 · A footer that can’t be forgotten
 
 **The footer can't leave a link out.** It has the same links in the same order on every site: What's new, Milestones, Built
