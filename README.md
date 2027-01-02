@@ -56,6 +56,9 @@ Change the kit here, not in a project's copy. Then copy it to each project that 
 `npm test` (Node 22, nothing to install) checks the kit, this site, and the example. `npm run build` writes both sites, and `npm start`
 shows them at http://localhost:4340/.
 
+To try a pull request, run `./bin/serve` with its number, such as `./bin/serve 9`. It opens the page that changed, and lists
+what to look for. Ctrl+C puts your copy back as it was.
+
 ## To come
 
 ### 0.1.0 · “Pedigree”
