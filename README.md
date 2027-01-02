@@ -56,6 +56,9 @@ Change the kit here, not in a project's copy. Then copy it to each project that 
 `npm test` (Node 22, nothing to install) checks the kit, this site, and the example. `npm run build` writes both sites, and `npm start`
 shows them at http://localhost:4340/.
 
+To try a pull request, run `./bin/serve` with its number, such as `./bin/serve 9`. It opens the page that changed, and lists
+what to look for. Ctrl+C puts your copy back as it was.
+
 ## To come
 
 ### 0.1.0 · “Pedigree”
@@ -65,7 +68,7 @@ projects. The third is the same welcome on GitHub as on the website.
 
 - [x] **The family tree:** for each project, the projects it uses, the projects that use it, and notes about their licenses.
   Built with, and its Used by list, are the first parts.
-- [ ] **What the licenses add up to, worked out for you:** a first draft of the License page's
+- [x] **What the licenses add up to, worked out for you:** a first draft of the License page's
   summary: what you can do, what you owe, and which license says so.
   - Plain rules, and no language model. A standard license is recognized from its text, and what it allows, asks for, and
     rules out comes from a table that says where each entry came from.

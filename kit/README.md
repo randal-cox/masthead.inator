@@ -11,6 +11,7 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 | `build.mjs` writes the pages, and `checkSite` says what is wrong with them | `site/site.config.mjs`: name, line, logo, menus, footer, pages |
 | `pages.mjs` draws the masthead, the footer, and the pages the kit writes itself; it runs in a browser too | Each picture, script, and style of its own |
 | `footer.mjs`: the footer's standard links, and what is wrong with a project's settings for them | `site/pages/milestones.html`: what is done, and what comes next |
+| `licenses.mjs`: what the licenses add up to, for the License page | |
 | `masthead.css`, `kit.css`, `kit.js`: the masthead and footer's look, the pages' look, the menus and Copy buttons | `site/pages/`: each page's words, as HTML |
 | `cite-mark.svg`: the How to cite mark, the same on every site | `site/mark.svg` and `site/icon.svg`: the logo, and the tab's icon |
 | `doc-page.mjs`: a Markdown document as a page, for a local server | `CITATION.cff`: who, which version, when; How to cite is written from it |
@@ -120,7 +121,53 @@ license comes after it, and `uses.notices` gathers every notice into one file.
 - Say which notices have to be kept, `NOTICE` files too, and where they are.
 - It is a summary, not legal advice, and the full texts are what count. Say so on the page.
 
+The kit can [work out a first draft](#let-the-kit-add-up-the-licenses) for you.
+
 [Draft.inator's License page](https://randal-cox.github.io/draft.inator/site/license.html) is an example.
+
+## Let the kit add up the licenses
+
+With `sums` in `license`, the kit writes the License page's table: what someone can do, what they owe, and which license says
+so. It works by rules, from the license files the config already names. There is no language model in it, it looks nothing
+up, and it doesn't guess: what it can't tell, it asks you.
+
+```js
+license: { page: 'site/license.html', text: 'LICENSE', sums: true },
+uses: { projects: [
+  { name: 'Ink', license: 'MIT', text: 'vendor/ink/LICENSE', ships: true, … },
+  { name: 'Paper', license: 'MIT OR Apache-2.0', chosen: 'MIT', text: 'vendor/paper/LICENSE', ships: true, … },
+  { name: 'Lamp', license: 'MIT', ships: false, … }
+] }
+```
+
+- **`ships`** says whether the project goes out with yours. A tool you only build with doesn't, and its license isn't added up.
+- **`chosen`** says which license you take, where there is a choice.
+- **`node site/kit/build.mjs --licenses`** shows what it found, what there is to decide, and the table so far.
+
+The page isn't written until everything is decided. You are asked about:
+
+- a license the kit doesn't know, or one whose words were changed, even by one word;
+- anything else in a license file that reads like a condition;
+- a project whose file doesn't match what the config says;
+- two licenses that don't go together in one work, and one that can reach your whole work.
+
+Read the words, decide, and write your answer. The report gives you the line to paste:
+
+```js
+sums: { decided: [
+  { about: 'Ink: 3f9a1c22', why: 'A note to people who send in code. It asks nothing of anyone else.' },
+  { about: 'Paper: 90b2e7d1', as: 'BSD-2-Clause', why: 'The same license, with two words missing.' },
+  { about: 'Lamp: 77aa01fe', why: 'A license of its own.', rows: [{ can: 'Sell the lamp', answer: 'No', know: 'Ask its maker.' }] },
+  { about: 'Ink: Apache-2.0', leaveOut: true, why: 'That is for a part we don’t ship.' }
+] }
+```
+
+`why` is always needed, and the page shows it. `as` counts the words as a license the kit knows, `rows` adds rows of your own, and
+`leaveOut` leaves out a license that was found. An answer is for exactly those words: if they change, you are asked again.
+
+It knows MIT, ISC, 0BSD, BSD-2-Clause, BSD-3-Clause, Zlib, Unlicense, CC0-1.0, Apache-2.0, MPL-2.0, OFL-1.1, GPL-2.0, GPL-3.0,
+AGPL-3.0, LGPL-2.1, and LGPL-3.0. `licenses.mjs` says where in each license every answer comes from. To add words of your own
+after the table, use `summary` too. The table is a summary, not legal advice, and it says so.
 
 ## The footer
 
