@@ -5,8 +5,6 @@
 - **A README that gets people to the docs.** With `readme` in the config, the builder writes the top of `README.md`: the masthead
   and a few big buttons, as pictures, and a short TL;DR. Everything below it is left alone.
 
-## Unreleased
-
 ## 0.0.3 · 2027-01-01 · A footer that can’t be forgotten
 
 **The footer can't leave a link out.** It has the same links in the same order on every site: What's new, Milestones, Built
