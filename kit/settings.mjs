@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readFooter } from './footer.mjs';
 
 const JSON_FILE = 'site/site.json', SCRIPT = 'site/site.config.mjs';
 const GUIDE = 'See “The settings” in the kit’s README.md.';
@@ -23,6 +24,7 @@ export async function readSettings(root) {
   } else if (has(root, SCRIPT)) site = (await import(pathToFileURL(path.join(root, SCRIPT)).href)).default;
   else fail([`There is no ${JSON_FILE}. ${GUIDE}`]);
   const wrong = checkSettings(site);
+  if (wrong.length && site?.license !== undefined && site.cite !== undefined) wrong.push(...readFooter(site).wrong);   // everything at once; with nothing else wrong, build() says it
   if (wrong.length) fail(wrong);
   return site;
 }

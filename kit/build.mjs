@@ -1,5 +1,5 @@
-// The site kit's builder: one masthead, footer, and look round a project's own words. It reads site/site.config.mjs
-// and CITATION.cff, and writes the pages the config names, How to cite, and the layout GitHub Pages puts round the
+// The site kit's builder: one masthead, footer, and look round a project's own words. It reads site/site.json
+// and CITATION.cff, and writes the pages the settings name, How to cite, and the layout GitHub Pages puts round the
 // Markdown documents. No packages: Node alone.
 //   node site/kit/build.mjs            writes them
 //   node site/kit/build.mjs --check    says which are out of date, and fails if any is

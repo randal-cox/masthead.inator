@@ -63,8 +63,8 @@ test('what ships, which of two licenses, and a license with no file are asked, a
   assert.match(asks([ink({ ships: undefined })])[0].says, /Does Ink go out with Atlas\?/);
   assert.match(asks([ink({ license: 'MIT OR ISC' })])[0].says, /offers a choice: MIT or ISC/);
   assert.deepEqual(asks([ink({ license: 'MIT OR ISC', chosen: 'MIT' })]), []);
-  assert.match(asks([ink({ text: undefined })])[0].says, /names no file with its license/);
-  assert.match(asks([ink({ license: 'ISC' })]).map(a => a.says).join('\n'), /The config says Ink is ISC, and mit has MIT in it too/);
+  assert.match(asks([ink({ text: undefined })])[0].says, /name no file with its license/);
+  assert.match(asks([ink({ license: 'ISC' })]).map(a => a.says).join('\n'), /The settings say Ink is ISC, and mit has MIT in it too/);
   const r = addUp(site([ink({ ships: false, text: undefined })]), read);
   assert.deepEqual([r.asks.length, r.out.map(p => p.name)], [0, ['Ink']]);
   FILES.both = MIT + '\n\n' + ISC;

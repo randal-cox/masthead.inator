@@ -48,8 +48,8 @@ Type in a name, a line under it, colors, and menus, watch the masthead change, a
 
 ## Use it
 
-Copy `kit/` into your project as `site/kit/`, and follow [its README](kit/README.md). [`example/`](example/) is the
-smallest project that uses all of it.
+Copy `kit/` into your project as `site/kit/`, and follow [its README](kit/README.md): fill out one file, run one command. [`example/`](example/) is the
+smallest project that uses all of it. Have an older copy? See [Moving to this version](moving.md).
 
 Every site should also have [a logo, a name, and a line under it; a front page that welcomes people; each project's own logo
 on Built with; and a plain summary of its licenses](kit/README.md#what-every-site-should-have).

@@ -34,7 +34,8 @@ const fit = (s, most, each, room) => Math.min(most, Math.floor(room / (Math.max(
 
 /** The masthead, as rows of { file, label, href, percent, wide, small }: each a picture that is a link. */
 export function mastheadPictures(site, { mark, cite }, c) {
-  const draw = (percent, { w, h }, what) => { const at = Math.round(w * percent) / 100; return `<svg xmlns="http://www.w3.org/2000/svg" width="${at}" height="${h}" viewBox="0 0 ${at} ${h}"><rect width="${at}" height="${h}" fill="${c.navy}"/>${what(at)}</svg>\n`; };
+  // The background goes past the edges, so that no line shows between two of them.
+  const draw = (percent, { w, h }, what) => { const at = Math.round(w * percent) / 100; return `<svg xmlns="http://www.w3.org/2000/svg" width="${at}" height="${h}" viewBox="0 0 ${at} ${h}"><rect x="-9" y="-9" width="${at + 18}" height="${h + 18}" fill="${c.navy}"/>${what(at)}</svg>\n`; };
   const piece = (file, label, href, percent, wide, small) => ({ file, label, href, percent, wide: draw(percent, WIDE, wide), small: draw(percent, SMALL, small) });
   const menus = (site.nav || []).map(m => ({ label: m.label, href: m.href || m.items[0].href }));   // a menu that opens can't here: it goes to its first page
   const room = l => Math.max(Math.ceil((size(l) * 9.4 + 24) / WIDE.w * 100), Math.ceil((size(l) * 6.1 + 7) / SMALL.w * 100));

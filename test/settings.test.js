@@ -37,6 +37,12 @@ test('what can be gone without is said out loud, and a misspelled setting is fou
   assert.match(checkSettings({ ...good(), pages: [{ path: 'a.html', title: 'A', description: 'A' }] })[0], /pages\[0\] needs a body/);
 });
 
+test('an older footer and a missing README are said in the same run', async t => {
+  const p = project(t), { footer, readme, ...old } = p.site;
+  fs.writeFileSync(p.json, JSON.stringify({ ...old, about: [] }));
+  assert.deepEqual((await checkSite(p.dir)).map(w => w.split(' ')[0]), ['readme', 'The']);
+});
+
 test('a file that is not JSON, or two files of settings, is a sentence and not a stack', async t => {
   const p = project(t);
   fs.writeFileSync(p.json, '{ "name": "Kettle", }');

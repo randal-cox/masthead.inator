@@ -34,7 +34,7 @@ export function readFooter(site) {
     if (seen.has(at)) wrong.push(`${name} goes to the same place as ${seen.get(at)}: ${link.href}`); else seen.set(at, name);
     if (show) links.push(link);
   };
-  // The pages the kit writes itself. Their addresses are already in the config, so they are not asked for twice.
+  // The pages the kit writes itself. Their addresses are already in the settings, so they are not asked for twice.
   const own = { builtWith: ['uses.page', site.uses?.page], license: ['license.page', site.license?.page], cite: ['cite.page', site.cite?.page] };
   for (const [role, label] of Object.entries(STANDARD)) {
     const name = `footer.${role}`, given = set[role], [from, page] = own[role] || [];
@@ -42,9 +42,9 @@ export function readFooter(site) {
     const href = page || given;
     if (href && typeof href === 'object') {
       if (role === 'milestones') wrong.push('footer.milestones can’t be left out: every project has a Milestones page.');
-      else if (!isText(href.omit)) wrong.push(`${name} is left out with no reason: write { omit: 'why' }.`);
+      else if (!isText(href.omit)) wrong.push(`${name} is left out with no reason: write { "omit": "why" }.`);
     } else if (!isAddress(href)) {
-      wrong.push(isText(href) ? `${name} is not an address a link can use: ${href}` : `${name} is missing: give ${label} an address${role === 'milestones' ? '' : ", or { omit: 'why' }"}.`);
+      wrong.push(isText(href) ? `${name} is not an address a link can use: ${href}` : `${name} is missing: give ${label} an address${role === 'milestones' ? '' : ', or { "omit": "why" }'}.`);
     } else add(page ? from : name, { role, label, href }, role !== 'cite' || !site.cite);   // the masthead has How to cite
   }
   const more = set.more ?? [];

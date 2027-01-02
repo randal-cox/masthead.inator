@@ -29,7 +29,7 @@ test('the first time, everything there was is kept, between the two parts', () =
 });
 
 test('again, it changes only its own parts, and a second time changes nothing', () => {
-  const mine = '\n\nMy own words, and $& and $1.\n\n', one = 'Above.\n\n' + make('')['README.md'].replace(`${END}\n\n`, END + mine) + 'Below.\n';
+  const mine = '\n\nMy own words, and $& and $1.\n\n', one = 'Above.\n\n' + make('')['README.md'].replace(`${END}\n\n`, () => END + mine) + 'Below.\n';
   const two = make(one, { tldr: 'Charts, for $1.' })['README.md'];
   assert.ok(two.startsWith('Above.\n\n' + START) && two.includes(END + mine + FOOT) && two.endsWith(FOOT_END + '\nBelow.\n'));
   assert.match(two, /Charts, for \$1\./);

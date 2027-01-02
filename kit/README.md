@@ -8,11 +8,12 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 
 | The kit (`site/kit/`, copied as it is) | The project's own |
 |---|---|
-| `build.mjs` writes the pages, and `checkSite` says what is wrong with them | `site/site.config.mjs`: name, line, logo, menus, footer, pages |
+| `build.mjs` writes the pages, and `checkSite` says what is wrong with them | `site/site.json`, [the one file you fill out](#the-settings): name, line, logo, menus, footer, pages |
 | `pages.mjs` draws the masthead, the footer, and the pages the kit writes itself; it runs in a browser too | Each picture, script, and style of its own |
 | `footer.mjs`: the footer's standard links, and what is wrong with a project's settings for them | `site/pages/milestones.html`: what is done, and what comes next |
 | `licenses.mjs`: what the licenses add up to, for the License page | |
-| `readme.mjs`: the top of the README, and its pictures | `README.md`: everything below the top |
+| `settings.mjs`: reads the settings, and says what is missing or misspelled | |
+| `readme.mjs`: the README's masthead and footer, and its pictures | `README.md`: everything between them |
 | `masthead.css`, `kit.css`, `kit.js`: the masthead and footer's look, the pages' look, the menus and Copy buttons | `site/pages/`: each page's words, as HTML |
 | `cite-mark.svg`: the How to cite mark, the same on every site | `site/mark.svg` and `site/icon.svg`: the logo, and the tab's icon |
 | `doc-page.mjs`: a Markdown document as a page, for a local server | `CITATION.cff`: who, which version, when; How to cite is written from it |
@@ -21,20 +22,68 @@ The kit knows nothing about the project it is in. Everything of the project's ow
 
 1. Copy masthead.inator's `kit/` into the project as `site/kit/`.
 2. Draw `site/mark.svg` (for a navy background, 64 by 64) and `site/icon.svg`.
-3. Write `site/site.config.mjs`. masthead.inator's `example/` is a small one, and draft.inator's is a full one.
+3. Fill out [`site/site.json`](#the-settings). masthead.inator's `example/` is a small one that has everything.
    Its `styles` names the project's own stylesheet, if any: `:root { --navy: #3b1f4a; }` there changes the masthead.
    [Try it](../try/) writes both files for you.
 4. Write the pages' words in `site/pages/`, with [what every site should
    have](#what-every-site-should-have), a Milestones page among them. An address that starts with `@` starts at the site's root.
-5. Run `node site/kit/build.mjs`, and commit what it writes.
+5. Run `node site/kit/build.mjs`, and commit what it writes: the site, and the README's masthead and footer. If something is
+   missing, it writes nothing and says what.
 6. In a test, assert that `checkSite(root)` finds nothing: pages out of date, dead links, pictures with no words, or
    anything inline.
 
-`docs: true` in the config also writes `_layouts/default.html`, which GitHub Pages puts round every Markdown document
+`"docs": true` in the settings also writes `_layouts/default.html`, which GitHub Pages puts round every Markdown document
 when Pages is set to build from a branch. A project whose Pages come from a workflow leaves it out.
 
-`uses` in the config writes Built with: each project you use, who made it, its license, and its logo. `usedBy` in it
+`uses` in the settings writes Built with: each project you use, who made it, its license, and its logo. `usedBy` in it
 lists the projects that use yours.
+
+## The settings
+
+`site/site.json` is the one file to fill out. The builder draws everything else from it, and stops with a sentence for each
+thing that is missing, misspelled, or goes nowhere.
+
+```json
+{
+  "name": "Kettle.inator",
+  "tagline": "Boil it, pour it, blame it",
+  "mark": "site/mark.svg",
+  "icon": "site/icon.svg",
+  "nav": [
+    { "label": "Try it", "href": "try/" },
+    { "label": "Docs", "items": [{ "label": "Guide", "href": "guide/", "note": "How to boil water" }] }
+  ],
+  "cite": { "page": "site/cite.html" },
+  "license": { "page": "site/license.html", "text": "LICENSE" },
+  "uses": { "page": "site/built-with.html", "say": "Each project it is built with, and its license.", "projects": [] },
+  "footer": {
+    "whatsNew": "CHANGELOG.html",
+    "milestones": "milestones/",
+    "github": "https://github.com/you/kettle",
+    "reportProblem": "https://github.com/you/kettle/issues"
+  },
+  "readme": { "tldr": "Kettle.inator boils water, pours it, and says whose fault it was." },
+  "pages": [
+    { "path": "index.html", "home": true, "title": "Kettle.inator", "description": "Boils water.", "body": "home.html" },
+    { "path": "milestones/index.html", "title": "Milestones", "description": "What comes next.", "body": "milestones.html" }
+  ]
+}
+```
+
+| Setting | What goes in it |
+|---|---|
+| `name`, `tagline`, `mark`, `icon` | The project's name, the line under it, its logo, and the tab's picture. Always needed; the line can be `""`. |
+| `nav` | The menus: each a label and an address, or a label and `items`. |
+| `cite` | Where How to cite goes. `false` for an app that doesn't ask to be cited. `more` adds words of your own after it. |
+| `license` | Where License goes, and the license's file. `say` is its first line, and `sums` [adds up the licenses](#let-the-kit-add-up-the-licenses). |
+| `uses` | Built with: `projects`, and `usedBy`. Leave it out only if [the footer](#the-footer) says why. |
+| `footer` | [The links at the foot of every page](#the-footer). |
+| `readme` | [The README](#a-readme-that-gets-people-to-the-docs). Only `tldr` is needed. For none, `{ "omit": "why" }`. |
+| `pages` | Each page with words of your own. `body` is its file in `site/pages/`: HTML, or a `.mjs` file whose default export returns the HTML. |
+| `styles`, `docs`, `note`, `kit`, `home`, `navLabel` | Your own stylesheets; Markdown as pages; a line under the footer's links; where the kit is, if not `site/kit/`; and [two for apps](#application-headers). |
+
+JSON has no comments, and no comma after the last thing in a list. A project that has to work its settings out with a script
+can keep them in `site/site.config.mjs` instead, with `export default`. It is checked in the same way.
 
 ## What every site should have
 
@@ -51,7 +100,7 @@ They are the first thing anyone sees, on every page, and the masthead looks best
 - **A name** (`name`): written the same way everywhere, in the masthead, the README, and `CITATION.cff`.
 - **A line under it** (`tagline`): a few words that say what the project is for, or what it stands for, short enough for one
   line on a phone. “Every claim. Every source.” is cite.inator's. Use the same line at the top of the README. It is the one
-  of the three you can do without: write `tagline: ''`.
+  of the three you can do without: write `"tagline": ""`.
 
 ### A front page that welcomes people
 
@@ -110,49 +159,42 @@ The kit can [work out a first draft](#let-the-kit-add-up-the-licenses) for you.
 
 ## A README that gets people to the docs
 
-Most people meet a project on GitHub first. With `readme` in the config, the builder writes the top of `README.md`, so they
-get the same welcome there as on the website:
+Most people meet a project on GitHub first, so the README has the site's own masthead, with its menus and How to cite, and the
+footer's links at the end. The builder draws them from the settings the site already has. You write one thing, the TL;DR:
 
-```js
-readme: {
-  url: 'https://you.github.io/your-project/',
-  buttons: [
-    { href: 'docs/', label: 'Read the docs' },
-    { href: 'try/', label: 'Try it' },
-    { href: '@', label: 'See the website' }
-  ],
-  tldr: 'Kettle.inator boils water, pours it, and says whose fault it was.'
-},
+```json
+"readme": { "tldr": "Kettle.inator boils water, pours it, and says whose fault it was." }
 ```
 
-| Part | What goes in it |
+| Part | Where it comes from |
 |---|---|
-| The masthead | Nothing to write: it is drawn from your logo, name, line, and colors, and it links to the site. To use a picture of your own, add `banner: { src, alt }`. |
-| The buttons | One to four, in `buttons`. Put the docs first. Say what the person will do: “Read the guide”, not “Documentation”. |
-| Small links | If you want them, in `links`, as the buttons are. |
-| TL;DR | Two or three sentences in `tldr`: who it is for, and what it does for them. Markdown works. |
-| Everything below | Yours. Why to use it, a picture of it in use, and how to start are good next parts. |
+| The masthead | Your logo, name, line, colors, menus, and How to cite, at the size they are on the site, with a smaller one for phones. A menu that opens can't open there, so it goes to its first page. Many menus get a row of their own. |
+| The buttons | The first three pages in your menus, and the website. To choose your own, give one to four in `buttons`, the docs first: `[{ "href": "docs/", "label": "Read the docs" }]`. |
+| TL;DR | `tldr`: who it is for, and what it does for them, in two or three sentences. Markdown works. |
+| The links at the end | [The footer](#the-footer), with the same links in the same order. |
+| Everything between | Yours. Why to use it, a picture of it in use, and how to start are good next parts. |
 
-The first time, the new top goes above the README you have. Take out what it replaces, such as the old title. After that, the
-builder changes only what is between the two `masthead` comments, so leave them in. `--check` says when it is out of date, or a
-button goes nowhere.
+The site's address comes from `url` in `CITATION.cff`, or from `readme.url`. To show a picture of your own under the masthead,
+add `"banner": { "src": "site/shots/banner.jpg", "alt": "What it shows" }`.
 
-GitHub takes the styling out of a README, so the masthead and the buttons are pictures. Each is a link with words for people
-who can't see it, and has its own background, for light and dark. They are in `site/readme/`; to keep them somewhere else, set
-`folder`.
+The first time, everything in the README you have is kept, between the two parts. Take out what they replace, such as the old
+title. After that, the builder changes only its own parts, which are between `masthead` comments, so leave those in.
+
+GitHub takes the styling out of a README, so the masthead and the buttons are pictures, each a link with words for people who
+can't see it. They are in `site/readme/`; to keep them somewhere else, set `folder`.
 
 ## Let the kit add up the licenses
 
 With `sums` in `license`, the kit writes the License page's table: what someone can do, what they owe, and which license says
-so. It works by rules, from the license files the config already names. There is no language model in it, it looks nothing
+so. It works by rules, from the license files the settings already name. There is no language model in it, it looks nothing
 up, and it doesn't guess: what it can't tell, it asks you.
 
-```js
-license: { page: 'site/license.html', text: 'LICENSE', sums: true },
-uses: { projects: [
-  { name: 'Ink', license: 'MIT', text: 'vendor/ink/LICENSE', ships: true, … },
-  { name: 'Paper', license: 'MIT OR Apache-2.0', chosen: 'MIT', text: 'vendor/paper/LICENSE', ships: true, … },
-  { name: 'Lamp', license: 'MIT', ships: false, … }
+```json
+"license": { "page": "site/license.html", "text": "LICENSE", "sums": true },
+"uses": { "projects": [
+  { "name": "Ink", "license": "MIT", "text": "vendor/ink/LICENSE", "ships": true, … },
+  { "name": "Paper", "license": "MIT OR Apache-2.0", "chosen": "MIT", "text": "vendor/paper/LICENSE", "ships": true, … },
+  { "name": "Lamp", "license": "MIT", "ships": false, … }
 ] }
 ```
 
@@ -164,17 +206,17 @@ The page isn't written until everything is decided. You are asked about:
 
 - a license the kit doesn't know, or one whose words were changed, even by one word;
 - anything else in a license file that reads like a condition;
-- a project whose file doesn't match what the config says;
+- a project whose file doesn't match what the settings say;
 - two licenses that don't go together in one work, and one that can reach your whole work.
 
 Read the words, decide, and write your answer. The report gives you the line to paste:
 
-```js
-sums: { decided: [
-  { about: 'Ink: 3f9a1c22', why: 'A note to people who send in code. It asks nothing of anyone else.' },
-  { about: 'Paper: 90b2e7d1', as: 'BSD-2-Clause', why: 'The same license, with two words missing.' },
-  { about: 'Lamp: 77aa01fe', why: 'A license of its own.', rows: [{ can: 'Sell the lamp', answer: 'No', know: 'Ask its maker.' }] },
-  { about: 'Ink: Apache-2.0', leaveOut: true, why: 'That is for a part we don’t ship.' }
+```json
+"sums": { "decided": [
+  { "about": "Ink: 3f9a1c22", "why": "A note to people who send in code. It asks nothing of anyone else." },
+  { "about": "Paper: 90b2e7d1", "as": "BSD-2-Clause", "why": "The same license, with two words missing." },
+  { "about": "Lamp: 77aa01fe", "why": "A license of its own.", "rows": [{ "can": "Sell the lamp", "answer": "No", "know": "Ask its maker." }] },
+  { "about": "Ink: Apache-2.0", "leaveOut": true, "why": "That is for a part we don’t ship." }
 ] }
 ```
 
@@ -200,37 +242,29 @@ named settings, and the builder writes nothing until each one is right.
 | Report a problem | where to say that something is wrong | `footer.reportProblem` |
 | How to cite | in the masthead, not the footer, so it is linked once | `cite.page` |
 
-```js
-footer: {
-  whatsNew: 'CHANGELOG.html',
-  milestones: 'milestones/',
-  github: 'https://github.com/you/your-project',
-  reportProblem: 'https://github.com/you/your-project/issues'
+```json
+"footer": {
+  "whatsNew": "CHANGELOG.html",
+  "milestones": "milestones/",
+  "github": "https://github.com/you/your-project",
+  "reportProblem": "https://github.com/you/your-project/issues"
 },
 ```
 
-- **To leave one out, say why:** `github: { omit: 'The code is not public.' }`. The reason is for whoever reads the config,
+- **To leave one out, say why:** `"github": { "omit": "The code is not public." }`. The reason is for whoever reads the settings,
   and is never on the page. Milestones can't be left out.
 - **A project with no `uses`, `license`, or `cite`** sets `footer.builtWith`, `footer.license`, or `footer.cite` itself: an
   address, or why not. With `cite: false`, How to cite goes in the footer.
-- **Links of your own** go last: `more: [{ href: 'team/', label: 'Team' }]`.
+- **Links of your own** go last: `"more": [{ "href": "team/", "label": "Team" }]`.
 - **The menus in the masthead are yours.** Nothing here limits them.
 
 The builder stops when a link is missing or blank, when two go to the same place, when a setting's name is misspelled, and
 when a page on your own site, or the part of it after `#`, isn't there. It doesn't open other people's sites, or look for
-the part after `#` in a Markdown document. A Markdown document counts as a page only with `docs: true`.
+the part after `#` in a Markdown document. A Markdown document counts as a page only with `"docs": true`.
 
 ### Moving from `about`
 
-Before, the footer was a free list named `about`, and a link could be forgotten. A site that takes this version of the kit
-has to change its config:
-
-1. Copy the whole kit, with its new file, `footer.mjs`.
-2. Take `about` out, and write `footer` as above. Built with and License need no line of their own: they come from
-   `uses` and `license`.
-3. Make a Milestones page if there isn't one. A roadmap you already have will do: give its address.
-4. Put any other links in `footer.more`.
-5. Build. What is left to fix is said in sentences.
+The footer was once a free list named `about`. [Moving to this version](../moving.md) says how to change it.
 
 ## Only the masthead and footer
 
