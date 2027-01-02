@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+## 0.0.3 · 2027-01-01 · A footer that can’t be forgotten
+
 **The footer can't leave a link out.** It has the same links in the same order on every site: What's new, Milestones, Built
 with, License, GitHub, and Report a problem. How to cite stays in the masthead. Each has its own setting in `footer`, and
 Milestones is required. The builder writes nothing, and says what to fix, when a link is missing, blank, repeated, or goes to
