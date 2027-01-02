@@ -7,9 +7,9 @@ export default {
   cite: { page: 'site/cite.html' },
   footer: { milestones: 'milestones/', whatsNew: { omit: 'A made-up project has no releases.' },
     github: { omit: 'It has no repository of its own.' }, reportProblem: { omit: 'Nobody is there to answer.' } },
-  license: { page: 'site/license.html', text: 'LICENSE', say: 'Use it for anything that needs boiling.' },
+  license: { page: 'site/license.html', text: 'LICENSE', sums: true, say: 'Use it for anything that needs boiling.' },
   uses: { page: 'site/built-with.html', notices: 'site/notices.txt', say: 'Each project it is built with, and its license.',
-    projects: [{ name: 'Water', href: 'https://example.org/water', by: 'Two hydrogens and an oxygen', version: 'Version 1', license: 'MIT', text: 'LICENSE', what: 'The part that boils.' }] },
+    projects: [{ name: 'Water', href: 'https://example.org/water', by: 'Two hydrogens and an oxygen', version: 'Version 1', license: 'MIT', text: 'LICENSE', ships: true, what: 'The part that boils.' }] },
   pages: [
     { path: 'index.html', home: true, title: 'Kettle.inator', description: 'A made-up project.', body: 'home.html' },
     { path: 'try/index.html', title: 'Try it', description: 'Try the kettle.', body: 'try.html' },
